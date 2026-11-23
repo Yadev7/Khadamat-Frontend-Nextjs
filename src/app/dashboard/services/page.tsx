@@ -87,6 +87,8 @@ export default function ServicesPage() {
   });
   const [editImage, setEditImage] = useState<File | null>(null);
   const [editImagePreview, setEditImagePreview] = useState<string | null>(null);
+  const [editVideoFile, setEditVideoFile] = useState<File | null>(null);
+  const [editVideoPreview, setEditVideoPreview] = useState<string | null>(null);
 
   // States for Image Preview Modal
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
@@ -94,7 +96,7 @@ export default function ServicesPage() {
 
   const fetchServices = async () => {
     try {
-      const response = await getServices();
+      const response = await getServices({});
       setServices(Array.isArray(response) ? response : response.data || []);
     } catch (error) {
       console.error(error);
@@ -109,7 +111,7 @@ export default function ServicesPage() {
   const filteredServices = useMemo(() => {
     if (!searchQuery.trim()) return services;
     const query = searchQuery.toLowerCase();
-    return services.filter((s) => 
+    return services.filter((s) =>
       (s.nameServAr && s.nameServAr.toLowerCase().includes(query)) ||
       (s.nameServFr && s.nameServFr.toLowerCase().includes(query)) ||
       (s.nameServEn && s.nameServEn.toLowerCase().includes(query)) ||
@@ -187,8 +189,19 @@ export default function ServicesPage() {
       descrFr: service.descrFr || '',
       descrEn: service.descrEn || '',
     });
+    setEditImage(null);
     setEditImagePreview(service.image?.path ? getImageUrl(service.image.path) : null);
+    setEditVideoFile(null);
+    setEditVideoPreview(service.video?.path ? getImageUrl(service.video.path) : null);
     setIsEditModalOpen(true);
+  };
+
+  const closeEditModal = () => {
+    setIsEditModalOpen(false);
+    setEditImage(null);
+    setEditImagePreview(null);
+    setEditVideoFile(null);
+    setEditVideoPreview(null);
   };
 
   const handleEditSubmit = async (e: React.FormEvent) => {
@@ -198,6 +211,8 @@ export default function ServicesPage() {
 
     try {
       let finalImage = undefined;
+      let finalVideo = undefined;
+      const currentService = services.find((s) => s.id === editingId);
 
       if (editImage) {
         const res = await uploadFile(editImage);
@@ -205,24 +220,30 @@ export default function ServicesPage() {
         if (uploadedId) {
           finalImage = { id: uploadedId };
         }
-      } else {
-        const currentService = services.find((s) => s.id === editingId);
-        if (currentService?.image?.id) {
-          finalImage = { id: currentService.image.id };
+      } else if (currentService?.image?.id) {
+        finalImage = { id: currentService.image.id };
+      }
+
+      if (editVideoFile) {
+        const res = await uploadFile(editVideoFile);
+        const uploadedId = res.file?.id || res.id || res.data?.id;
+        if (uploadedId) {
+          finalVideo = { id: uploadedId };
         }
+      } else if (currentService?.video?.id) {
+        finalVideo = { id: currentService.video.id };
       }
 
       const payload = {
         ...editFormData,
-        image: finalImage,
+        ...(finalImage && { image: finalImage }),
+        ...(finalVideo && { video: finalVideo }),
       };
 
       await updateService(editingId, payload);
 
       Toast.fire({ icon: 'success', title: 'تم التحديث بنجاح' });
-      setIsEditModalOpen(false);
-      setEditImage(null);
-      setEditImagePreview(null);
+      closeEditModal();
       fetchServices();
     } catch (error) {
       console.error('Update Error:', error);
@@ -252,7 +273,7 @@ export default function ServicesPage() {
   return (
     <div className="min-h-screen bg-gray-50/50 p-4 md:p-8 font-sans dark:bg-gray-950">
       <div className="max-w-6xl mx-auto space-y-8">
-        
+
         {/* ADD FORM SECTION */}
         <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 dark:bg-gray-900 dark:border-gray-800">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-blue-600 dark:text-blue-400">
@@ -459,7 +480,7 @@ export default function ServicesPage() {
           {/* --- PAGINATION CONTROLS: 1 2 3 4 5 STYLE --- */}
           {filteredServices.length > 0 && (
             <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm dark:bg-gray-900 dark:border-gray-800 mt-6 space-y-4">
-              
+
               {/* Top row: Per-page selector & item counts */}
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-gray-500 dark:text-gray-400 pb-3 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex items-center gap-2">
@@ -532,7 +553,7 @@ export default function ServicesPage() {
 
         {/* EDIT MODAL */}
         <Transition appear show={isEditModalOpen} as={Fragment}>
-          <Dialog as="div" className="relative z-50" onClose={() => setIsEditModalOpen(false)}>
+          <Dialog as="div" className="relative z-50" onClose={closeEditModal}>
             <Transition.Child
               as={Fragment}
               enter="ease-out duration-300"
@@ -560,7 +581,7 @@ export default function ServicesPage() {
                       <Dialog.Title className="text-xl font-bold dark:text-gray-100">
                         {t('dashboard.infos-general.tabs.service_tab', 'تعديل الخدمة')}
                       </Dialog.Title>
-                      <button onClick={() => setIsEditModalOpen(false)}>
+                      <button onClick={closeEditModal} type="button">
                         <XMarkIcon className="w-6 h-6 text-gray-400 dark:text-gray-500" />
                       </button>
                     </div>
@@ -595,11 +616,15 @@ export default function ServicesPage() {
                           </div>
                         ))}
                       </div>
-                      <div className="flex items-center gap-4 py-4">
-                        <label className="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg cursor-pointer font-medium dark:bg-blue-950 dark:text-blue-400">
-                           {t('dashboard.infos-general.common.change_image', 'تغيير الصورة')}
-                           <input
+
+                      {/* Image & Video Upload Controls in Edit Modal */}
+                      <div className="flex flex-wrap items-center gap-4 py-4">
+                        <label className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-lg cursor-pointer font-medium hover:bg-blue-100 transition dark:bg-blue-950 dark:text-blue-400 dark:hover:bg-blue-900/60">
+                          <CloudArrowUpIcon className="w-5 h-5" />
+                          {t('dashboard.infos-general.common.change_image', 'تغيير الصورة')}
+                          <input
                             type="file"
+                            accept="image/*"
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
@@ -617,11 +642,34 @@ export default function ServicesPage() {
                             alt="Preview"
                           />
                         )}
+
+                        <label className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-lg cursor-pointer font-medium hover:bg-blue-100 transition dark:bg-blue-950 dark:text-blue-400 dark:hover:bg-blue-900/60">
+                          <CloudArrowUpIcon className="w-5 h-5" />
+                          {t('dashboard.infos-general.common.change_video')}
+                          <input
+                            type="file"
+                            accept="video/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                setEditVideoFile(file);
+                                setEditVideoPreview(URL.createObjectURL(file));
+                              }
+                            }}
+                          />
+                        </label>
+                        {editVideoPreview && (
+                          <div className="w-24 h-16 rounded-xl bg-black flex items-center justify-center border-2 border-blue-100 dark:border-blue-900 overflow-hidden">
+                            <video src={editVideoPreview} controls className="w-full h-full object-cover" />
+                          </div>
+                        )}
                       </div>
+
                       <div className="flex gap-3 justify-end mt-6">
                         <button
                           type="button"
-                          onClick={() => setIsEditModalOpen(false)}
+                          onClick={closeEditModal}
                           className="px-6 py-2 text-gray-500 font-medium dark:text-gray-400"
                         >
                           {t('dashboard.infos-general.common.cancel', 'إلغاء')}
