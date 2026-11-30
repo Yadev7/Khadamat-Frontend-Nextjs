@@ -17,6 +17,7 @@ import {
   Play,
   MapPin,
   Volume2,
+  Video,
   ExternalLink,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -270,6 +271,7 @@ export default function PublicBusinessDetailsPage() {
     business?.service?.nameFr ||
     "Service";
   const phoneNumber = business?.contact?.tel || business?.tel || "";
+  const cleanWhatsAppPhone = String(phoneNumber).replace(/\D/g, "");
   const cityLabel =
     business?.localisation?.city ||
     business?.localisation?.ville ||
@@ -283,16 +285,6 @@ export default function PublicBusinessDetailsPage() {
     ? resolveFileUrl(baseEndpoint, flyerRaw) || fallbackImg
     : fallbackImg;
 
-  const extraImages: string[] = useMemo(() => {
-    const gallery = Array.isArray(business?.gallery) ? business.gallery : [];
-    return gallery
-      .map((item: any) =>
-        resolveFileUrl(baseEndpoint, typeof item === "string" ? item : item?.url || item?.path)
-      )
-      .filter((u: string | null): u is string => Boolean(u))
-      .slice(0, 3);
-  }, [business, baseEndpoint]);
-
   const currentAudio =
     i18n.language === "ar"
       ? business?.audioAr
@@ -300,7 +292,12 @@ export default function PublicBusinessDetailsPage() {
         ? business?.audioFr
         : business?.audioEn;
 
-  const audioUrl = resolveFileUrl(baseEndpoint, currentAudio?.path);
+  const audioUrl = resolveFileUrl(baseEndpoint, currentAudio?.path || currentAudio?.url);
+
+  const videoRaw =
+    business?.video?.url || business?.video?.path || business?.videoUrl || null;
+  const videoUrl = resolveFileUrl(baseEndpoint, videoRaw);
+
   const mapCenter: [number, number] = [
     business?.localisation?.latitude || 33.57,
     business?.localisation?.longitude || -7.58,
@@ -512,85 +509,11 @@ export default function PublicBusinessDetailsPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        {/* Visual Gallery Block (Inspired by screenshot multi-photo header) */}
-        <section className="bg-white rounded-2xl border border-gray-200/80 p-3 shadow-xs">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div className="md:col-span-7 h-72 sm:h-88 rounded-xl overflow-hidden bg-gray-100">
-              <img
-                src={mainImg}
-                alt={title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-3">
-              {/* Interactive Map Tile */}
-              <div
-                onClick={() => setIsMapModalOpen(true)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && setIsMapModalOpen(true)}
-                className="relative h-36 sm:h-42 rounded-xl overflow-hidden border border-gray-200 cursor-pointer group bg-gray-100"
-              >
-                <div className="w-full h-full pointer-events-none">
-                  <MapComponent center={mapCenter} />
-                </div>
-                <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between bg-white/95 backdrop-blur px-3 py-1.5 rounded-lg border border-gray-200/80 text-xs font-semibold text-gray-800 shadow-xs">
-                  <span className="flex items-center gap-1.5 truncate">
-                    <MapPin size={14} className="text-emerald-600 shrink-0" />
-                    {cityLabel || "Map"}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-emerald-700 shrink-0">
-                    Expand <ExternalLink size={12} />
-                  </span>
-                </div>
-              </div>
-
-              {/* Secondary Visual / Audio Preview Card */}
-              <div className="h-36 sm:h-42 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex flex-col justify-between p-4">
-                {extraImages[0] ? (
-                  <img
-                    src={extraImages[0]}
-                    alt={title}
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                ) : (
-                  <>
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                      <Volume2 size={15} className="text-emerald-600" />
-                      <span>Audio Presentation</span>
-                    </div>
-
-                    {audioUrl ? (
-                      <audio
-                        controls
-                        preload="metadata"
-                        key={audioUrl}
-                        className="w-full h-9 accent-emerald-600"
-                      >
-                        <source src={audioUrl} type="audio/mpeg" />
-                        <source src={audioUrl} type="audio/mp3" />
-                      </audio>
-                    ) : (
-                      <p className="text-xs text-gray-500 line-clamp-2">
-                        {serviceName}
-                        {cityLabel ? ` • ${cityLabel}` : ""}
-                      </p>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Main Content + Sticky Action Sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left / Main Column */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Title & Summary Header Card */}
-            <section className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+        {/* SECTION 1: Title, Description, Image */}
+        <section className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-700">
                 <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/60">
                   {serviceName}
@@ -607,42 +530,115 @@ export default function PublicBusinessDetailsPage() {
                 {title}
               </h1>
 
-              {audioUrl && extraImages[0] && (
-                <div className="pt-1">
-                  <audio
-                    controls
-                    preload="metadata"
-                    key={audioUrl}
-                    className="w-full h-10 accent-emerald-600"
-                  >
-                    <source src={audioUrl} type="audio/mpeg" />
-                    <source src={audioUrl} type="audio/mp3" />
-                  </audio>
-                </div>
-              )}
-            </section>
-
-            {/* About Section */}
-            <section className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-3">
-              <h2 className="text-base font-bold text-gray-900 pb-2 border-b border-gray-100">
-                {t("details_ads.about") || "About"}
-              </h2>
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
                 {desc}
               </p>
-            </section>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="h-64 sm:h-76 w-full rounded-xl overflow-hidden bg-gray-100 border border-gray-200/70">
+                <img
+                  src={mainImg}
+                  alt={title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2: Left (Map, Audio, Video) | Right (Contact) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Map, Audio, Video */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Map */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
+                  <MapPin size={17} className="text-emerald-600" />
+                  <span>{t("details_ads.location") || "Map"}</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setIsMapModalOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                >
+                  <span>Expand</span>
+                  <ExternalLink size={13} />
+                </button>
+              </div>
+
+              <div
+                onClick={() => setIsMapModalOpen(true)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && setIsMapModalOpen(true)}
+                className="relative h-64 sm:h-72 rounded-xl overflow-hidden border border-gray-200 cursor-pointer bg-gray-100"
+              >
+                <div className="w-full h-full pointer-events-none">
+                  <MapComponent center={mapCenter} />
+                </div>
+              </div>
+            </div>
+
+            {/* Audio */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
+              <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
+                <Volume2 size={17} className="text-emerald-600" />
+                <span>{t("details_ads.audio") || "Audio"}</span>
+              </h2>
+
+              {audioUrl ? (
+                <audio
+                  controls
+                  preload="metadata"
+                  key={audioUrl}
+                  className="w-full h-11 accent-emerald-600"
+                >
+                  <source src={audioUrl} type="audio/mpeg" />
+                  <source src={audioUrl} type="audio/mp3" />
+                </audio>
+              ) : (
+                <p className="text-xs text-gray-500">
+                  {t("details_ads.no_audio") || "No audio available."}
+                </p>
+              )}
+            </div>
+
+            {/* Video */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
+              <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
+                <Video size={17} className="text-emerald-600" />
+                <span>{t("details_ads.video") || "Video"}</span>
+              </h2>
+
+              {videoUrl ? (
+                <div className="rounded-xl overflow-hidden bg-black border border-gray-200">
+                  <video
+                    controls
+                    preload="metadata"
+                    key={videoUrl}
+                    className="w-full max-h-96 object-contain"
+                  >
+                    <source src={videoUrl} />
+                  </video>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500">
+                  {t("details_ads.no_video") || "No video available."}
+                </p>
+              )}
+            </div>
           </div>
 
-          {/* Right / Action Panel (Sticky on Desktop) */}
+          {/* Right Column: Contact */}
           <aside className="lg:col-span-4 lg:sticky lg:top-20">
             <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-4">
               <div>
                 <h2 className="text-base font-bold text-gray-900">
                   {t("details_ads.contact_provider") || "Contact"}
                 </h2>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {title}
-                </p>
+                <p className="text-xs text-gray-500 mt-0.5">{title}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
@@ -681,7 +677,7 @@ export default function PublicBusinessDetailsPage() {
               </div>
             </div>
           </aside>
-        </div>
+        </section>
       </main>
 
       {/* MAP MODAL */}
@@ -700,6 +696,87 @@ export default function PublicBusinessDetailsPage() {
             </div>
             <div className="flex-1">
               <MapComponent center={mapCenter} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* WHATSAPP MODAL */}
+      {isWhatsAppModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+              <h3 className="font-bold text-base text-gray-900">
+                {t("details_ads.whatsapp")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsWhatsAppModalOpen(false)}
+                className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-600"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-gray-600">
+                {phoneNumber
+                  ? `${title} — ${phoneNumber}`
+                  : t("details_ads.no_phone") || "Phone number unavailable."}
+              </p>
+              {cleanWhatsAppPhone && (
+                <a
+                  href={`https://wa.me/${cleanWhatsAppPhone}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:brightness-95 text-white py-3 rounded-xl text-sm font-bold transition-all"
+                >
+                  <span>{t("details_ads.whatsapp")}</span>
+                  <ExternalLink size={16} />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VOICE NOTE MODAL */}
+      {isRecordModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+              <h3 className="font-bold text-base text-gray-900">
+                {t("details_ads.record_audio")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  removeAudio();
+                  setIsRecordModalOpen(false);
+                }}
+                className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-600"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              {renderAudioRecorderBox()}
+              <button
+                type="button"
+                onClick={handleSendMessage}
+                disabled={sending || isUploadingAudio || !audioFilePath}
+                className="w-full flex items-center justify-center gap-2 bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              >
+                {sending ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Send size={18} />
+                )}
+                <span>
+                  {sending
+                    ? t("details_ads.sending") || "Sending..."
+                    : t("details_ads.send_message") || "Send Audio"}
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -847,155 +924,8 @@ export default function PublicBusinessDetailsPage() {
                     ? t("details_ads.sending") || "Sending..."
                     : t("details_ads.send_message") || "Send Inquiry"}
                 </button>
-
-                <p className="text-xs text-gray-400 text-center leading-relaxed">
-                  Each field is stored 1:1 →{" "}
-                  <code>titleAr, titleFr, textAr, textFr, textEn</code> +{" "}
-                  <code>audio</code>
-                  <br />
-                  You can fill any language or send voice only.
-                </p>
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* QUICK AUDIO RECORD MODAL */}
-      {isRecordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
-          <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/70">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
-                  <Mic size={18} />
-                </div>
-                <h3 className="font-bold text-base text-gray-900">
-                  {t("details_ads.record_audio")}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isRecording) removeAudio();
-                  setIsRecordModalOpen(false);
-                }}
-                className="p-1.5 hover:bg-white rounded-lg text-gray-600"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-5 text-center">
-              {isRecording && (
-                <div className="flex items-center justify-center gap-2 text-red-600 font-bold">
-                  <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
-                  {formatTime(recordingTime)}
-                </div>
-              )}
-
-              {audioPreviewUrl ? (
-                <>
-                  <audio
-                    controls
-                    src={audioPreviewUrl}
-                    className="w-full h-10 accent-emerald-600"
-                  />
-                  {isUploadingAudio ? (
-                    <p className="text-xs text-gray-400 flex items-center justify-center gap-2">
-                      <Loader2 size={14} className="animate-spin" /> Uploading...
-                    </p>
-                  ) : audioFilePath ? (
-                    <p className="text-xs text-emerald-600 font-medium">
-                      ✓ Audio saved
-                    </p>
-                  ) : null}
-                </>
-              ) : (
-                <p className="text-sm text-gray-500">{t("details_ads.subtitle")}</p>
-              )}
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={isRecording ? stopRecording : startRecording}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-white ${
-                    isRecording
-                      ? "bg-red-500 hover:bg-red-600"
-                      : "bg-emerald-600 hover:bg-emerald-700"
-                  }`}
-                >
-                  {isRecording ? (
-                    <>
-                      <Square size={16} fill="white" /> Stop
-                    </>
-                  ) : (
-                    <>
-                      <Mic size={16} /> {t("details_ads.record")}
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSendMessage}
-                  disabled={!audioFilePath || sending || isUploadingAudio}
-                  className="flex-1 flex items-center justify-center gap-2 bg-gray-900 text-white py-3 rounded-xl font-bold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {sending ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <Send size={16} />
-                  )}{" "}
-                  {t("details_ads.send")}
-                </button>
-              </div>
-
-              {audioPreviewUrl && (
-                <button
-                  type="button"
-                  onClick={removeAudio}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold hover:bg-gray-50"
-                >
-                  <Trash2 size={14} /> {t("details_ads.remove")}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* WHATSAPP MODAL */}
-      {isWhatsAppModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
-          <div className="bg-white w-full max-w-sm rounded-2xl p-6 text-center space-y-4 shadow-2xl">
-            <h3 className="text-lg font-extrabold text-gray-900">
-              {t("details_ads.start_whatsapp_chat")}
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                const cleanPhone = phoneNumber.replace(/[^0-9]/g, "");
-                const msg = encodeURIComponent(
-                  t("details_ads.whatsapp_default_msg") ||
-                    "Hello, I found your profile."
-                );
-                window.open(
-                  `https://wa.me/${cleanPhone}?text=${msg}`,
-                  "_blank"
-                );
-                setIsWhatsAppModalOpen(false);
-              }}
-              className="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold hover:brightness-95 transition-all"
-            >
-              {t("details_ads.continue_to_chat")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsWhatsAppModalOpen(false)}
-              className="w-full bg-gray-100 text-gray-800 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors"
-            >
-              {t("details_ads.cancel")}
-            </button>
           </div>
         </div>
       )}

@@ -165,7 +165,9 @@
     "record": "Enregistrer",
     "inquire_profile": "Profile",
     "send_message": "Envoyer un message",
-    "audio_saved": "Audio Enregistré"
+    "audio_saved": "Audio Enregistré",
+    "contact_provider": "Contactez le professionel",
+    "about": "Description"
   },
   "how_it_works": {
     "process": "Le processus",

@@ -166,7 +166,9 @@
     "send": "ارسال",
     "inquire_profile": "ملف شخصي",
     "send_message": "ارسال الرسالة",
-    "audio_saved": "تسجيل اوديو مسجل"
+    "audio_saved": "تسجيل اوديو مسجل",
+    "contact_provider": "الاتصال بصاحب العمل",
+    "about": "الوصف"
   },
   "how_it_works": {
     "process": "خطوات العمل",

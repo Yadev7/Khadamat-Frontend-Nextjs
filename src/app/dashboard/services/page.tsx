@@ -94,7 +94,7 @@ export default function ServicesPage() {
 
   const fetchServices = async () => {
     try {
-      const response = await getServices();
+      const response = await getServices({});
       setServices(Array.isArray(response) ? response : response.data || []);
     } catch (error) {
       console.error(error);

@@ -165,7 +165,10 @@
     "send": "Send",
     "inquire_profile": "Inquire Profile",
     "send_message": "Send Message",
-    "audio_saved": "✓ Audio saved"
+    "audio_saved": "✓ Audio saved",
+    "contact_provider": "Contact Provider",
+    "about": "Description"
+  
   },
   "how_it_works": {
     "process": "The Process",
