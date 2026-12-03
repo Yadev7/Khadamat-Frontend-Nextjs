@@ -270,8 +270,17 @@ export default function PublicBusinessDetailsPage() {
     business?.service?.[`name${langSuffix}`] ||
     business?.service?.nameFr ||
     "Service";
-  const phoneNumber = business?.contact?.tel || business?.tel || "";
+  const phoneNumber =
+    business?.contact?.phoneCell ||
+    business?.contact?.phoneGround ||
+    business?.tel ||
+    "";
   const cleanWhatsAppPhone = String(phoneNumber).replace(/\D/g, "");
+  const whatsAppHref = cleanWhatsAppPhone
+    ? `https://wa.me/${cleanWhatsAppPhone}?text=${encodeURIComponent(
+        `${t("details_ads.whatsapp_default_msg")}`,
+      )}`
+    : null;
   const cityLabel =
     business?.localisation?.city ||
     business?.localisation?.ville ||
@@ -294,9 +303,16 @@ export default function PublicBusinessDetailsPage() {
 
   const audioUrl = resolveFileUrl(baseEndpoint, currentAudio?.path || currentAudio?.url);
 
-  const videoRaw =
-    business?.video?.url || business?.video?.path || business?.videoUrl || null;
-  const videoUrl = resolveFileUrl(baseEndpoint, videoRaw);
+  // const videoRaw =
+  //   business?.video?.url || business?.video?.path || business?.videoUrl || null;
+
+    const currentVideo =
+    i18n.language === "ar"
+      ? business?.videoAr
+      : i18n.language === "fr"
+        ? business?.videoFr
+        : business?.videoEn;
+  const videoUrl = resolveFileUrl(baseEndpoint, currentVideo?.path || currentVideo?.url);
 
   const mapCenter: [number, number] = [
     business?.localisation?.latitude || 33.57,
@@ -723,17 +739,21 @@ export default function PublicBusinessDetailsPage() {
                   ? `${title} — ${phoneNumber}`
                   : t("details_ads.no_phone") || "Phone number unavailable."}
               </p>
-              {cleanWhatsAppPhone && (
-                <a
-                  href={`https://wa.me/${cleanWhatsAppPhone}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:brightness-95 text-white py-3 rounded-xl text-sm font-bold transition-all"
-                >
-                  <span>{t("details_ads.whatsapp")}</span>
-                  <ExternalLink size={16} />
-                </a>
-              )}
+              <a
+                href={whatsAppHref || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!whatsAppHref}
+                onClick={(e) => {
+                  if (!whatsAppHref) e.preventDefault();
+                }}
+                className={`w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:brightness-95 text-white py-3 rounded-xl text-sm font-bold transition-all ${
+                  whatsAppHref ? "" : "opacity-50 pointer-events-none"
+                }`}
+              >
+                <span>{t("details_ads.whatsapp")}</span>
+                <ExternalLink size={16} />
+              </a>
             </div>
           </div>
         </div>

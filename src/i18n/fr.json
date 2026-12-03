@@ -167,7 +167,11 @@
     "send_message": "Envoyer un message",
     "audio_saved": "Audio Enregistré",
     "contact_provider": "Contactez le professionel",
-    "about": "Description"
+    "about": "Description",
+    "audio":"Introduction vocale (optionnel)",
+    "video":"Introduction vidéo (optionnel)",
+    "no_audio": "Aucune introduction vocale",
+    "no_video": "Aucune introduction vidéo"
   },
   "how_it_works": {
     "process": "Le processus",

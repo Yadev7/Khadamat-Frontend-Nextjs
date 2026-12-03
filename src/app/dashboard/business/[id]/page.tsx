@@ -99,8 +99,12 @@ export default function BusinessDetailsPage() {
     business?.contact?.address?.lineAddressFr ||
     "Address not provided";
 
-  const phoneNumber = business?.contact?.tel || business?.tel || "";
-  const cleanPhone = phoneNumber.replace(/[^0-9]/g, "");
+  const phoneNumber =
+    business?.contact?.phoneCell ||
+    business?.contact?.phoneGround ||
+    business?.tel ||
+    "";
+  const cleanPhone = String(phoneNumber).replace(/[^0-9]/g, "");
 
   const img = useMemo(() => {
     const flyerUrl = business?.flyer?.url || business?.flyer?.path;

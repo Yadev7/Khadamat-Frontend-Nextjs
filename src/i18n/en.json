@@ -167,8 +167,11 @@
     "send_message": "Send Message",
     "audio_saved": "✓ Audio saved",
     "contact_provider": "Contact Provider",
-    "about": "Description"
-  
+    "about": "Description",
+    "audio":"Voice Introduction (optional)",
+    "video":"Video Introduction (optional)",
+    "no_audio": "No voice introduction",
+    "no_video": "No video introduction"
   },
   "how_it_works": {
     "process": "The Process",
