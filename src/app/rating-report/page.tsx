@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Star, AlertTriangle, Send, Loader2 } from 'lucide-react';
 import { useSearchParams, useParams } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { createEvaluation } from '@/api/evaluations-api';
 import { useTranslation } from 'react-i18next';
 
-const WorkerReviewPage = () => {
+const WorkerReviewPageContent = () => {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const params = useParams();
@@ -200,5 +200,17 @@ const WorkerReviewPage = () => {
     </div>
   );
 };
+
+const WorkerReviewPage = () => (
+  <Suspense
+    fallback={
+      <div className="grid min-h-screen place-items-center text-sm text-slate-500">
+        Loading…
+      </div>
+    }
+  >
+    <WorkerReviewPageContent />
+  </Suspense>
+);
 
 export default WorkerReviewPage;

@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
     root: '.',
   },
   // السماح بربط الـ IP الفعلي الذي يظهر في التيرمينال لديك (192.168.56.1)
-  allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.1.5', '192.168.56.1'],
-  // allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.1.5', '192.168.56.1','192.168.100.37'],
+     allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.1.5', '192.168.56.1'],
+  //  allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.1.5', '192.168.56.1','192.168.100.37'],
   images: {
     unoptimized: process.env.NODE_ENV === 'development',
     remotePatterns: [

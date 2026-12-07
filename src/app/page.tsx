@@ -1,25 +1,29 @@
-'use client';
-import ScrollToTop from '@/components/ScrollToTop';
-import Hero from '../components/Hero'
-import HowItWorks from '../components/HowItWorks'
-// import BecomeABoss from '../components/BecomeABoss'
-// import TopExperts from '../components/TopExperts'
-// import Testimonials from '../components/Testimonials'
-import Footer from '@/components/Footer';
-import ServicesSection from '@/components/ServicesSection';
+﻿'use client';
 
+import ScrollToTop from '@/components/ScrollToTop';
+import Hero from '@/components/Hero';
+import TrustSection from '@/components/TrustSection';
+import ServicesSection from '@/components/ServicesSection';
+import FeaturedProfessionals from '@/components/FeaturedProfessionals';
+import HowItWorks from '@/components/HowItWorks';
+import ProfessionalCTA from '@/components/ProfessionalCTA';
+import FaqSection from '@/components/FaqSection';
+import Footer from '@/components/Footer';
 
 export default function HomePage() {
   return (
-    <main className="hide-scrollbar">
-      <Hero />  
-      <HowItWorks />
-      <ServicesSection />
-      {/* <TopExperts /> */}
-      {/* <BecomeABoss /> */}
-      {/* <Testimonials /> */}
+    <>
+      <main className="hide-scrollbar bg-canvas dark:bg-[#0e0b14]">
+        <Hero />
+        <TrustSection />
+        <ServicesSection />
+        <FeaturedProfessionals />
+        <HowItWorks />
+        <ProfessionalCTA />
+        <FaqSection />
+        <ScrollToTop />
+      </main>
       <Footer />
-      <ScrollToTop />
-    </main>
-  )
+    </>
+  );
 }

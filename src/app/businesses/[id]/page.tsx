@@ -86,7 +86,9 @@ export default function PublicBusinessDetailsPage() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
-  previewUrlRef.current = audioPreviewUrl;
+  useEffect(() => {
+    previewUrlRef.current = audioPreviewUrl;
+  }, [audioPreviewUrl]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60)

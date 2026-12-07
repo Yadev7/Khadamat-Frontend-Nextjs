@@ -1,343 +1,394 @@
-"use client";
+﻿"use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  ArrowUpRight,
   LayoutGrid,
   Loader2,
   MapPin,
   Search,
-  HandPlatter,
-  ChevronDown,
-  Check
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import { getCities } from "@/api/cities-api";
 import { getCityAreas } from "@/api/city-areas-api";
 import { getServices } from "@/api/services-api";
-
-const slides = [
-  { image: "/GardeningJames.png", key: "gardening" },
-  { image: "/HandymanPatricia.png", key: "handyman" },
-  { image: "/HouseCleaningMaria.png", key: "cleaning" },
-  { image: "/PlumbingCarlos.png", key: "plumber" },
-];
+import SelectMenu from "./ui/SelectMenu";
 
 export default function HeroSection() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
-  // States لادارة البحث
-  const [selectedCityId, setSelectedCityId] = useState(searchParams.get("cityId") || "");
-  const [selectedZoneId, setSelectedZoneId] = useState(searchParams.get("zoneId") || "");
-  const [selectedServiceId, setSelectedServiceId] = useState(searchParams.get("service") || "");
+  const [selectedCityId, setSelectedCityId] = useState("");
+  const [selectedZoneId, setSelectedZoneId] = useState("");
+  const [selectedServiceId, setSelectedServiceId] = useState("");
   const [loading, setLoading] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [error, setError] = useState("");
 
   const [cities, setCities] = useState<any[]>([]);
   const [zones, setZones] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
-
-  const isRtl = i18n.language === 'ar';
+  const [filtersLoading, setFiltersLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadFilters = async () => {
       try {
         const [citiesData, zonesData, servicesData] = await Promise.all([
           getCities(),
           getCityAreas(),
-          getServices({})
+          getServices({}),
         ]);
 
-        const langSuffix = i18n.language.charAt(0).toUpperCase() + i18n.language.slice(1);
+        if (cancelled) return;
+
+        const langSuffix =
+          i18n.language.charAt(0).toUpperCase() +
+          i18n.language.slice(1).toLowerCase();
         const getData = (res: any) => (Array.isArray(res) ? res : res?.data || []);
 
-        setCities(getData(citiesData).map((c: any) => ({
-          ...c,
-          displayName: c[`name${langSuffix}`] || c.nameFr || c.nameEn || "City"
-        })));
+        setCities(
+          getData(citiesData).map((city: any) => ({
+            ...city,
+            displayName:
+              city[`name${langSuffix}`] || city.nameFr || city.nameEn || "",
+          })),
+        );
 
-        setZones(getData(zonesData).map((z: any) => ({
-          ...z,
-          displayName: z[`name${langSuffix}`] || z.nameFr || "Area",
-          cityId: z.city?.id || z.cityId
-        })));
+        setZones(
+          getData(zonesData).map((zone: any) => ({
+            ...zone,
+            displayName:
+              zone[`name${langSuffix}`] || zone.nameFr || zone.nameEn || "",
+            cityId: zone.city?.id || zone.cityId,
+          })),
+        );
 
-        setServices(getData(servicesData).map((s: any) => ({
-          ...s,
-          displayName: s[`nameServ${langSuffix}`] || s.nameServFr || "Service"
-        })));
-      } catch (error) {
-        console.error("❌ Fetch Filters Error:", error);
+        setServices(
+          getData(servicesData).map((service: any) => ({
+            ...service,
+            displayName:
+              service[`nameServ${langSuffix}`] ||
+              service.nameServFr ||
+              service.nameServEn ||
+              "",
+          })),
+        );
+      } catch (err) {
+        console.error("Could not load homepage filters:", err);
+      } finally {
+        if (!cancelled) setFiltersLoading(false);
       }
     };
+
     loadFilters();
+    return () => {
+      cancelled = true;
+    };
   }, [i18n.language]);
 
   const filteredZones = useMemo(() => {
     if (!selectedCityId) return [];
-    return zones.filter(z => String(z.cityId) === String(selectedCityId));
+    return zones.filter(
+      (zone) => String(zone.cityId) === String(selectedCityId),
+    );
   }, [selectedCityId, zones]);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+  const handleCityChange = (cityId: string) => {
+    setSelectedCityId(cityId);
+    setSelectedZoneId("");
+    setError("");
+  };
 
-  const handleSearchUpdate = () => {
+  const handleSearch = () => {
+    if (!selectedCityId && !selectedZoneId && !selectedServiceId) {
+      setError(t("hero.search_error", "Choose a service or city to start."));
+      return;
+    }
+
+    setError("");
     setLoading(true);
     const params = new URLSearchParams();
     if (selectedCityId) params.set("cityId", selectedCityId);
     if (selectedZoneId) params.set("zoneId", selectedZoneId);
     if (selectedServiceId) params.set("service", selectedServiceId);
-
     router.push(`/search?${params.toString()}`);
-    setTimeout(() => setLoading(false), 1500);
   };
 
+  const popularServices = services.slice(0, 4);
+  const trustPoints = ["1", "2", "3"];
+
   return (
-    <div className="relative min-h-[85vh] w-full flex flex-col items-center justify-start overflow-visible px-4 md:px-12 lg:px-20 pb-6">
-      {/* Background Slideshow */}
-      {slides.map((slide, index) => (
-        <div
-          key={index}
-          className={`absolute inset-0 transition-all duration-1000 ease-in-out ${index === currentSlide ? "opacity-100 scale-110" : "opacity-0 scale-100"
-            }`}
-          style={{
-            backgroundImage: `url(${slide.image})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        >
-          <div className="absolute inset-0 bg-black/50" />
-          <div className="absolute inset-0 bg-linear-to-t from-gray-950 via-transparent to-black/40" />
-          <div className="absolute inset-0 bg-linear-to-r from-gray-950/80 via-transparent to-transparent" />
-        </div>
-      ))}
+    <section className="relative isolate overflow-hidden bg-paper dark:bg-[#14111b]">
+      <div className="art-grid absolute inset-0 opacity-60 dark:art-grid-dark" aria-hidden />
+      <div
+        className="absolute -end-24 top-10 size-[24rem] rounded-full bg-brand-200/35 blur-[110px]"
+        aria-hidden
+      />
+      <div
+        className="absolute -start-24 bottom-0 size-[20rem] rounded-full bg-clay/10 blur-[100px]"
+        aria-hidden
+      />
 
-      {/* Content Container */}
-      <div className="relative z-20 container mx-auto px-6 lg:px-12 pt-20 pb-8 grid lg:grid-cols-2 gap-12 items-center">
-        {/* Left Side: Content */}
-        <div className="text-start space-y-5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-[1.15] tracking-tight drop-shadow-2xl">
-            {t('hero.title')}
-          </h1>
-
-          <div className="relative max-w-xl space-y-3 animate-fade-in [animation-delay:200ms]">
-            <p className="text-base md:text-lg text-gray-200 leading-relaxed font-light italic opacity-90">
-              {t('hero.subtitle').split('.').map((sentence, i) => (
-                <span key={i} className="block mb-1 last:mb-0">
-                  {sentence}{sentence ? '.' : ''}
-                </span>
-              ))}
+      <div className="section-shell relative">
+        <div className="grid gap-12 pb-10 pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:pb-16 lg:pt-20">
+          <div className="max-w-xl">
+            <p className="eyebrow">
+              {t("hero.eyebrow", "Des professionnels locaux, près de chez vous")}
             </p>
+
+            <h1 className="mt-5 font-display text-[2.75rem] font-medium leading-[1.02] text-ink sm:text-6xl lg:text-[3.15rem] dark:text-white">
+              <span className="block">
+                {t("hero.title_lead", "The right professional,")}{" "}
+              </span>
+              <span className="mt-1 block font-normal italic text-brand-500 rtl:not-italic dark:text-brand-300">
+                {t("hero.title_accent", "right around the corner.")}
+              </span>
+            </h1>
+
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-8 text-muted dark:text-slate-400">
+              {t(
+                "hero.subtitle",
+                "Browse local services, compare professional profiles and contact the person who fits your needs directly.",
+              )}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a
+                href="#home-search"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-16px_rgba(85,56,245,0.9)] transition-colors hover:bg-brand-700"
+              >
+                {t("hero.find_pro", "Find a professional")}
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </a>
+              <a
+                href="/become-tasker"
+                className="group inline-flex items-center gap-1.5 border-b border-ink/20 pb-1 text-sm font-semibold text-ink transition-colors hover:border-brand-600 hover:text-brand-700 dark:border-white/20 dark:text-white dark:hover:border-brand-300 dark:hover:text-brand-300"
+              >
+                {t("hero.join_pro", "Offer my services")}
+                <ArrowUpRight
+                  className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </a>
+            </div>
+
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-ink/10 pt-5 dark:border-white/10">
+              {trustPoints.map((point) => (
+                <li
+                  key={point}
+                  className="flex items-center gap-2 text-xs font-medium text-muted dark:text-slate-400"
+                >
+                  <span className="font-display text-[13px] font-semibold text-clay">
+                    0{point}
+                  </span>
+                  {t(
+                    `hero.trust_points.${point}`,
+                    point === "1"
+                      ? "Search by city and neighborhood"
+                      : point === "2"
+                        ? "Compare real professional profiles"
+                        : "Contact professionals directly",
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
-            <button
-              onClick={() => router.push('/search')}
-              className="group px-8 h-13 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-sm md:text-base flex items-center justify-center gap-2.5 transition-all hover:shadow-[0_0_30px_rgba(79,70,229,0.4)] active:scale-95 cursor-pointer"
-            >
-              {t("hero.get_started")}
-              <ArrowRight size={19} className={`transition-transform ${isRtl ? "rotate-180 group-hover:-translate-x-1" : "group-hover:translate-x-1"}`} />
-            </button>
+          <div className="relative mx-auto w-full max-w-[480px] lg:max-w-none">
+            <div
+              className="absolute -end-4 -top-4 hidden h-40 w-40 border border-brand-600/25 sm:block"
+              aria-hidden
+            />
+            <div className="relative aspect-[6/5] overflow-hidden rounded-[1.35rem] bg-paper-deep shadow-paper">
+              <Image
+                src="/PlumbingCarlos.png"
+                alt={t(
+                  "hero.main_image_alt",
+                  "A plumbing professional at work",
+                )}
+                fill
+                priority
+                sizes="(min-width: 1024px) 520px, 100vw"
+                className="photo-warm object-cover"
+              />
+              <div className="absolute inset-0 bg-linear-to-t from-ink/20 via-transparent to-transparent" />
+            </div>
 
-            <button
-              onClick={() => router.push('/become-tasker')}
-              className="group px-8 h-13 bg-white/10 hover:bg-white/20 backdrop-blur-xl text-white border border-white/20 rounded-2xl font-bold text-sm md:text-base flex items-center justify-center gap-2.5 transition-all active:scale-95 cursor-pointer"
-            >
-              {t("hero.become_tasker")}
-              <ArrowRight size={19} className={isRtl ? "rotate-180" : ""} />
-            </button>
-          </div>
-        </div>
-
-        {/* Right Side: Floating UI Card */}
-        <div className="hidden lg:flex justify-end pr-8">
-          <div className="relative group w-[380px] animate-float">
-            <div className="absolute -inset-4 bg-indigo-500 rounded-[3rem] blur-3xl opacity-20 group-hover:opacity-40 transition duration-1000"></div>
-            <div className="relative bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/20">
-              <div className="h-52 overflow-hidden">
+            <div className="absolute -bottom-6 -start-3 w-36 overflow-hidden rounded-2xl border-[5px] border-paper shadow-paper sm:w-44 lg:-start-8 dark:border-[#14111b]">
+              <div className="relative aspect-square">
                 <Image
-                  src={slides[currentSlide].image}
-                  alt={t(`hero.services.title.${slides[currentSlide].key}`)}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  width={380}
-                  height={208}
+                  src="/HouseCleaningMaria.png"
+                  alt={t(
+                    "hero.secondary_image_alt",
+                    "A cleaning professional at home",
+                  )}
+                  fill
+                  sizes="(min-width: 1024px) 176px, 144px"
+                  className="photo-warm object-cover"
                 />
               </div>
-              <div className="p-6">
-                <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1.5">
-                  {t(`hero.services.title.${slides[currentSlide].key}`)}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-xs md:text-sm leading-relaxed line-clamp-2 italic">
-                  {t(`hero.services.description.${slides[currentSlide].key}`)}
-                </p>
-              </div>
+            </div>
+
+            <div className="absolute -bottom-4 end-5 hidden items-center gap-2.5 sm:flex">
+              <span className="h-px w-8 bg-brand-600/40" aria-hidden />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted dark:text-slate-400">
+                {t("hero.image_caption", "Khadamat · Maroc")}
+              </span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Modern Compact Search Bar with High Z-Index & Visible Overflow */}
-      <div className="relative z-50 w-full pb-6 animate-fade-in [animation-delay:400ms] overflow-visible">
-        <div className="container mx-auto max-w-6xl">
-          <div className="bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_20px_50px_rgba(0,0,0,0.15)] rounded-3xl md:rounded-full p-2 flex flex-col md:flex-row items-center gap-1 transition-all hover:border-indigo-200">
 
-            <CompactSelect
-              label={t("search.city")}
-              icon={<MapPin size={18} className="text-indigo-600" />}
-              options={cities.map(c => ({ id: c.id, name: c.displayName }))}
-              value={cities.find(c => String(c.id) === String(selectedCityId))?.displayName || ""}
-              onChange={(id) => { setSelectedCityId(id); setSelectedZoneId(""); }}
-              placeholder={t("search.select_city")}
-            />
 
-            <div className="hidden md:block w-px h-9 bg-slate-100 shrink-0 mx-1" />
-            <div className="block md:hidden w-full h-px bg-slate-100 my-1" />
-
-            <CompactSelect
-              label={t("search.zone")}
-              icon={<LayoutGrid size={18} className="text-indigo-600" />}
-              options={filteredZones.map(z => ({ id: z.id, name: z.displayName }))}
-              value={filteredZones.find(z => String(z.id) === String(selectedZoneId))?.displayName || ""}
-              disabled={!selectedCityId}
-              onChange={(id) => setSelectedZoneId(id)}
-              placeholder={selectedCityId ? (filteredZones.length === 0 ? "No Areas" : t("search.select_zone")) : t("search.select_zone")}
-            />
-
-            <div className="hidden md:block w-px h-9 bg-slate-100 shrink-0 mx-1" />
-            <div className="block md:hidden w-full h-px bg-slate-100 my-1" />
-
-            <div className="flex-[1.5] flex flex-col md:flex-row items-center min-w-0 w-full gap-3 md:gap-0">
-              <CompactSelect
-                label={t("search.service")}
-                icon={<HandPlatter size={18} className="text-indigo-600" />}
-                options={services.map(s => ({ id: s.id, name: s.displayName }))}
-                value={services.find(s => String(s.id) === String(selectedServiceId))?.displayName || ""}
-                onChange={(id) => setSelectedServiceId(id)}
-                placeholder={t("search.select_service")}
+<div id="home-search" className="relative scroll-mt-24 pb-12 lg:pb-16">
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-2 shadow-paper backdrop-blur dark:border-white/10 dark:bg-[#1b1724]/95">
+            <div className="grid grid-cols-1 divide-y divide-line lg:grid-cols-3 lg:divide-x lg:divide-y-0 dark:divide-white/10">
+              <SelectMenu
+                label={t("search.city", "City")}
+                icon={<MapPin className="size-4" aria-hidden />}
+                options={cities.map((city) => ({
+                  id: String(city.id),
+                  label: city.displayName,
+                }))}
+                value={selectedCityId}
+                onChange={handleCityChange}
+                placeholder={
+                  filtersLoading
+                    ? t("common.loading", "Loading…")
+                    : t("search.select_city", "Select a city")
+                }
+                emptyText={t("hero.no_cities", "No cities available yet.")}
               />
 
+              <SelectMenu
+                label={t("search.zone", "Neighborhood")}
+                icon={<LayoutGrid className="size-4" aria-hidden />}
+                options={filteredZones.map((zone) => ({
+                  id: String(zone.id),
+                  label: zone.displayName,
+                }))}
+                value={selectedZoneId}
+                onChange={(value) => {
+                  setSelectedZoneId(value);
+                  setError("");
+                }}
+                disabled={!selectedCityId || filtersLoading}
+                placeholder={
+                  !selectedCityId
+                    ? t("hero.choose_city_first", "Choose a city first")
+                    : filteredZones.length === 0
+                      ? t("hero.no_areas", "No neighborhoods listed")
+                      : t("search.select_zone", "Select a neighborhood")
+                }
+                emptyText={t("hero.no_areas", "No neighborhoods listed")}
+              />
+
+              <SelectMenu
+                label={t("search.service", "Service")}
+                options={services.map((service) => ({
+                  id: String(service.id),
+                  label: service.displayName,
+                }))}
+                value={selectedServiceId}
+                onChange={(value) => {
+                  setSelectedServiceId(value);
+                  setError("");
+                }}
+                placeholder={
+                  filtersLoading
+                    ? t("common.loading", "Loading…")
+                    : t("search.select_service", "Select a service")
+                }
+                emptyText={t("hero.no_services", "No services available yet.")}
+              />
+            </div>
+
+            <div className="mt-2 flex flex-col gap-2 border-t border-line/70 pt-2 sm:flex-row sm:justify-end dark:border-white/10">
               <button
-                onClick={handleSearchUpdate}
-                disabled={loading}
-                className="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 px-8 rounded-2xl md:rounded-full active:scale-95 transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-indigo-100 disabled:opacity-50 md:ml-2 cursor-pointer"
+                type="button"
+                onClick={() => {
+                  setSelectedCityId("");
+                  setSelectedZoneId("");
+                  setSelectedServiceId("");
+                  setError("");
+                }}
+                disabled={
+                  loading ||
+                  (!selectedCityId && !selectedZoneId && !selectedServiceId)
+                }
+                className="inline-flex h-12 min-w-[140px] items-center justify-center gap-2 rounded-xl border border-line bg-white px-6 text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
               >
-                {loading ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
-                <span className="font-extrabold text-xs uppercase tracking-widest">
-                  {t("search.button")}
-                </span>
+                {t("search.reset", "Reset")}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSearch}
+                disabled={loading}
+                className="inline-flex h-12 min-w-[140px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-7 text-sm font-semibold text-white shadow-[0_12px_26px_-14px_rgba(85,56,245,0.9)] transition-colors hover:bg-brand-700 disabled:opacity-60"
+              >
+                {loading ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <Search className="size-4" aria-hidden />
+                )}
+                {t("search.button", "Search")}
               </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-20px) rotate(1.5deg); }
-        }
-        .animate-float {
-          animation: float 8s ease-in-out infinite;
-        }
-        .animate-fade-in {
-          animation: fadeIn 1s ease-out forwards;
-          opacity: 0;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-interface Option {
-  id: string | number;
-  name: string;
-}
-
-interface CompactSelectProps {
-  label: string;
-  icon: React.ReactNode;
-  options: Option[];
-  value: string;
-  onChange: (id: string) => void;
-  placeholder: string;
-  disabled?: boolean;
-}
-
-function CompactSelect({ label, icon, options, value, onChange, placeholder, disabled = false }: CompactSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  return (
-    <div ref={containerRef} className={`flex-1 relative min-w-0 w-full ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
-      <div
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-3 px-4 py-2.5 cursor-pointer rounded-2xl md:rounded-full hover:bg-slate-50 transition-all duration-200 group"
-      >
-        <div className="shrink-0 p-2 bg-indigo-50 rounded-xl group-hover:bg-indigo-100 transition-colors">
-          {icon}
-        </div>
-
-        <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-0.5">{label}</span>
-          <div className="flex items-center justify-between">
-            <span className={`text-xs md:text-sm font-bold truncate ${value ? 'text-slate-900' : 'text-slate-400'}`}>
-              {value || placeholder}
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-slate-400">
+              {t("hero.popular", "Popular:")}
             </span>
-            <ChevronDown size={15} className={`text-slate-400 transition-transform duration-300 ml-1 ${isOpen ? 'rotate-180 text-indigo-500' : ''}`} />
-          </div>
-        </div>
-      </div>
-
-      {isOpen && (
-        <div className="absolute top-[110%] left-0 right-0 md:min-w-[240px] bg-white border border-slate-100 shadow-[0_15px_40px_rgba(0,0,0,0.12)] rounded-3xl overflow-hidden z-100 animate-in fade-in zoom-in-95 duration-200 origin-top">
-          <div className="max-h-64 overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-indigo-100">
-            {options.length > 0 ? (
-              options.map((opt) => (
-                <div
-                  key={opt.id}
+            {popularServices.map((service, index) => (
+              <span key={service.id} className="flex items-center gap-3">
+                {index > 0 && (
+                  <span className="size-0.5 rounded-full bg-ink/20" aria-hidden />
+                )}
+                <button
+                  type="button"
                   onClick={() => {
-                    onChange(String(opt.id));
-                    setIsOpen(false);
+                    setSelectedServiceId(String(service.id));
+                    setError("");
                   }}
-                  className={`flex items-center justify-between px-4 py-2.5 text-xs md:text-sm font-bold rounded-2xl cursor-pointer mb-1 last:mb-0 transition-all ${value === opt.name
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-600'
-                    }`}
+                  className={`text-[13px] font-medium transition-colors hover:text-brand-700 ${
+                    String(service.id) === selectedServiceId
+                      ? "text-brand-700 underline decoration-brand-300 underline-offset-4 dark:text-brand-300"
+                      : "text-ink/70 dark:text-slate-300"
+                  }`}
                 >
-                  {opt.name}
-                  {value === opt.name && <Check size={15} />}
-                </div>
-              ))
-            ) : (
-              <div className="px-4 py-5 text-xs text-slate-400 italic text-center font-medium">
-                {placeholder}
-              </div>
-            )}
+                  {service.displayName}
+                </button>
+              </span>
+            ))}
           </div>
+
+          {error && (
+            <p
+              className="mt-2 flex items-center gap-1.5 px-1 text-sm font-medium text-danger"
+              role="alert"
+            >
+              <span className="grid size-4 place-items-center rounded-full bg-danger/10 text-[10px] font-black">
+                !
+              </span>
+              {error}
+            </p>
+          )}
         </div>
-      )}
-    </div>
+
+
+
+
+
+
+
+
+      </div>
+    </section>
   );
 }

@@ -260,22 +260,22 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
   const isPublicBusinessDetail = Boolean(
     pathname && pathname.includes('/dashboard/business/') && pathname.split('/dashboard/business/')[1]?.length > 0
   );
+  const isAuthPage = AUTH_ROUTES.includes(pathname);
+  const isProtectedPage =
+    PROTECTED_ROUTES.some(route => pathname.startsWith(route)) && !isPublicBusinessDetail;
 
   useEffect(() => {
     if (isLoading || !isMounted || isPublicBusinessDetail) return;
-
-    const isAuthPage = AUTH_ROUTES.includes(pathname);
-    const isProtectedPage = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
 
     if (user && isAuthPage) {
       router.replace('/dashboard');
     } else if (!user && isProtectedPage) {
       router.replace('/sign-in');
     }
-  }, [user, isLoading, isMounted, pathname, router, isPublicBusinessDetail]);
+  }, [user, isLoading, isMounted, pathname, router, isPublicBusinessDetail, isAuthPage, isProtectedPage]);
 
-  // 💡 إذا كنا في صفحة التفاصيل العامة، نعرض المحتوى فوراً دون تدخل AuthGuard
-  if (isPublicBusinessDetail) {
+  // 💡 الصفحات العامة تُعرض فوراً حتى قبل اكتمال فحص الجلسة
+  if (!isProtectedPage) {
     return <>{children}</>;
   }
 

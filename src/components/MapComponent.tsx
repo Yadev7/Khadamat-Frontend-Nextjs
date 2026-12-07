@@ -75,6 +75,19 @@ function useMarkerIcons() {
   }, []);
 }
 
+function MapPickerHandler({
+  onPick,
+}: {
+  onPick: (lat: number, lng: number) => void;
+}) {
+  useMapEvents({
+    click(event) {
+      onPick(event.latlng.lat, event.latlng.lng);
+    },
+  });
+  return null;
+}
+
 function MapViewUpdater({ center, zoom }: { center: [number, number]; zoom: number }) {
   const map = useMap();
   const lastCenterRef = useRef<string>('');
@@ -212,15 +225,6 @@ export default function MapComponent({
       onLocationSelect(lat, lng, "");
     }
   };
-
-  function MapPickerHandler() {
-    useMapEvents({
-      click(e) {
-        handleReverseGeocode(e.latlng.lat, e.latlng.lng);
-      },
-    });
-    return null;
-  }
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -398,7 +402,13 @@ export default function MapComponent({
           </Marker>
         ))}
 
-        {isPicker && <MapPickerHandler />}
+        {isPicker && (
+          <MapPickerHandler
+            onPick={(lat, lng) => {
+              void handleReverseGeocode(lat, lng);
+            }}
+          />
+        )}
         <MapViewUpdater center={activePosition} zoom={13} />
       </MapContainer>
 

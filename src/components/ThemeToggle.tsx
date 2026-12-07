@@ -28,10 +28,11 @@ const ThemeToggle = () => {
 
   return (
     <button
+      type="button"
       onClick={cycleTheme}
       aria-label="Toggle theme"
       title={`Theme: ${mounted ? theme : "system"}`}
-      className="p-2 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+      className="grid size-10 place-items-center rounded-xl border border-line bg-white text-slate-500 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:border-brand-500/40 dark:hover:bg-white/10 dark:hover:text-brand-200"
     >
       {mounted ? icons[theme as keyof typeof icons] : <Monitor size={18} />}
     </button>

@@ -1,37 +1,295 @@
-@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-
-.font-arabic {
-  font-family: "Cairo", sans-serif !important;
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #f9e7e4;
-  --foreground: #171717;
+@theme {
+  --color-brand-50: #f3f1ff;
+  --color-brand-100: #e9e5ff;
+  --color-brand-200: #d7ceff;
+  --color-brand-300: #bcaaff;
+  --color-brand-400: #9a7fff;
+  --color-brand-500: #7a5bff;
+  --color-brand-600: #5538f5;
+  --color-brand-700: #4628d9;
+  --color-brand-800: #3a22b3;
+  --color-brand-900: #2e1c8f;
+  --color-brand-950: #1c115c;
+
+  --color-ink: #17131f;
+  --color-ink-soft: #2b2535;
+  --color-muted: #6f6878;
+  --color-line: #e7e1d7;
+  --color-canvas: #fbf9f5;
+  --color-paper: #f5f0e7;
+  --color-paper-deep: #ece3d5;
+  --color-clay: #b96645;
+  --color-success: #16a36a;
+  --color-warning: #e6a23c;
+  --color-danger: #dc4545;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-display: "Fraunces", "IBM Plex Sans Arabic", Georgia, serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(23, 19, 31, 0.04),
+    0 18px 40px -24px rgba(23, 19, 31, 0.22);
+  --shadow-float: 0 30px 70px -34px rgba(85, 56, 245, 0.4);
+  --shadow-paper: 0 1px 1px rgba(23, 19, 31, 0.03),
+    0 24px 60px -34px rgba(23, 19, 31, 0.28);
 }
 
-:root {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
 }
 
-.dark {
-  --background: #111827;
-  --foreground: #ededed;
+.font-arabic,
+[dir="rtl"] {
+  font-family: var(--font-arabic);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.018em;
 }
 
+[dir="rtl"] .font-display {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--color-brand-500);
+}
+
+.eyebrow-clay::before {
+  background: var(--color-clay);
+}
+
+.dark .eyebrow {
+  color: #a9a0b8;
+}
+
+.dark .eyebrow::before {
+  background: var(--color-clay);
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.875rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .btn-primary {
+    background: var(--color-brand-600);
+    color: #fff;
+    box-shadow: 0 8px 20px -12px rgba(85, 56, 245, 0.8);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-700);
+    box-shadow: 0 12px 28px -12px rgba(85, 56, 245, 0.9);
+  }
+
+  .btn-secondary {
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-brand-100);
+  }
+
+  .btn-outline {
+    border: 1px solid var(--color-line);
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-brand-200);
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-muted);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: #f2f4f7;
+    color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  .hide-scrollbar {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .surface-grid {
+    background-image:
+      linear-gradient(to right, rgba(85, 56, 245, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(85, 56, 245, 0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+
+  .art-grid {
+    background-image:
+      linear-gradient(to right, rgba(23, 19, 31, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 19, 31, 0.055) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .art-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .photo-warm {
+    filter: saturate(0.92) contrast(1.025) brightness(1.01);
+  }
+
+  .section-shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 78rem;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-shell {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .section-shell {
+      padding-inline: 2rem;
+    }
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float {
+  animation: float 8s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 700ms ease-out both;
+}
+
+/* Leaflet */
 .custom-user-icon {
   position: relative;
 }
@@ -57,7 +315,7 @@ body {
 }
 
 .user-marker-icon {
-  background-color: #3b82f6; /* Tailwind blue-500 */
+  background-color: var(--color-brand-600);
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -70,7 +328,7 @@ body {
 }
 
 .user-marker-pulse {
-  background-color: rgba(59, 130, 246, 0.4); /* Tailwind blue-500 at opacity */
+  background-color: rgba(85, 56, 245, 0.35);
   border-radius: 50%;
   height: 30px;
   width: 30px;
@@ -79,18 +337,6 @@ body {
   top: 0;
   z-index: 1;
   animation: pulse 1.5s infinite;
-}
-
-@layer utilities {
-  .hide-scrollbar {
-    /* Hide scrollbar for Chrome, Safari and Opera */
-    &::-webkit-scrollbar {
-      display: none;
-    }
-    /* Hide scrollbar for IE, Edge and Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
 }
 
 @keyframes pulse {
@@ -108,13 +354,13 @@ body {
   }
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-
-/* Hide scrollbar for IE, Edge and Firefox */
-.hide-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-

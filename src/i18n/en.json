@@ -1,9 +1,9 @@
 {
   "hero": {
-    "title": "Welcome to Khadamat",
-    "subtitle": "Your all-in-one platform to find and offer quality services.",
-    "get_started": "Get Started",
-    "become_tasker": "Become a Tasker",
+    "title": "Find the right professional, right in your neighborhood.",
+    "subtitle": "Browse local services, compare professional profiles and contact the person who fits your needs directly.",
+    "get_started": "Get started",
+    "become_tasker": "Become a professional",
     "verified_pro": "Verified Pro",
     "services": {
       "title": {
@@ -24,7 +24,32 @@
         "handyman": "Count on skilled handymen to handle various maintenance and repair tasks around your home.",
         "gardening": "Enjoy specialized gardening services to enhance the beauty of your garden and home."
       }
-    }
+    },
+    "eyebrow": "Local professionals, close to home",
+    "find_pro": "Find a professional",
+    "join_pro": "Offer your services",
+    "trust_points": {
+      "1": "Browse by city and neighborhood",
+      "2": "Compare real professional profiles",
+      "3": "Contact professionals directly"
+    },
+    "search_title": "What do you need help with?",
+    "search_subtitle": "Choose a service, then narrow it down by city.",
+    "service_first": "Service-first search",
+    "popular": "Popular:",
+    "search_error": "Choose a service or city to start your search.",
+    "choose_city_first": "Choose a city first",
+    "no_areas": "No neighborhoods listed",
+    "no_cities": "No cities available yet.",
+    "no_services": "No services available yet.",
+    "showcase_label": "Services available on Khadamat",
+    "showcase_card_title": "Local. Direct. Simple.",
+    "showcase_card_text": "Start with a service, then choose your area.",
+    "title_lead": "The right professional,",
+    "title_accent": "right around the corner.",
+    "image_caption": "Khadamat · Morocco",
+    "main_image_alt": "A plumbing professional at work",
+    "secondary_image_alt": "A cleaning professional at home"
   },
   "become_tasker_page": {
     "title": "Become a Service Provider",
@@ -74,7 +99,19 @@
     "reports": "Reports",
     "logout": "Logout",
     "profile": "Profile",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "home": "Home",
+    "services": "Services",
+    "how_it_works": "How it works",
+    "become_pro": "Become a Professional",
+    "get_started": "Get started",
+    "language": "Language",
+    "main_navigation": "Main navigation",
+    "mobile_navigation": "Mobile navigation",
+    "account_menu": "Account menu",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "local_services": "Local services"
   },
   "sign_in": {
     "title": "Sign In to Your Account",
@@ -111,7 +148,8 @@
     "call": "Call",
     "message": "Send a Message",
     "record_audio": "Record Audio",
-    "details": "Details"
+    "details": "Details",
+    "reset": "Reset Filters"
   },
   "forgot_password_page": {
     "title": "Password Recovery",
@@ -168,52 +206,55 @@
     "audio_saved": "✓ Audio saved",
     "contact_provider": "Contact Provider",
     "about": "Description",
-    "audio":"Voice Introduction (optional)",
-    "video":"Video Introduction (optional)",
+    "audio": "Voice Introduction (optional)",
+    "video": "Video Introduction (optional)",
     "no_audio": "No voice introduction",
     "no_video": "No video introduction"
   },
   "how_it_works": {
-    "process": "The Process",
-    "title": "How It Works",
-    "description": "Getting things done in Morocco has never been easier. Follow these three simple steps to get started.",
+    "process": "Simple process",
+    "title": "From the first search to the right person.",
+    "description": "Khadamat helps you discover local professionals and start a conversation directly. No account needed to browse.",
     "tabs": {
-      "client": "For Clients",
-      "provider": "For Experts"
+      "client": "For customers",
+      "provider": "For professionals"
     },
     "client_steps": {
       "1": {
-        "title": "Find your expert",
-        "description": "Browse top-rated professionals in Morocco. Filter by price, skills, and real user reviews."
+        "title": "Search by service and location",
+        "description": "Tell us what you need and where. Browse professionals listed in your city or neighborhood."
       },
       "2": {
-        "title": "Book and schedule",
-        "description": "Pick a time that fits your schedule. Instant booking with local experts available today."
+        "title": "Compare professional profiles",
+        "description": "Open a profile to see the service, description, location and available contact options."
       },
       "3": {
-        "title": "Manage everything",
-        "description": "Chat securely, track progress, pay, and leave a review - all through our simplified dashboard."
+        "title": "Contact directly",
+        "description": "Call, message or chat on WhatsApp to agree on the details and timing together."
       }
     },
     "provider_steps": {
       "1": {
-        "title": "Create your profile",
-        "description": "Sign up for free, showcase your skills, rates, and services to attract clients across Morocco."
+        "title": "Create your professional profile",
+        "description": "Add your service, description and location so customers can find and understand what you offer."
       },
       "2": {
-        "title": "Manage bookings",
-        "description": "Receive direct booking requests and easily organize your schedule through your dedicated dashboard."
+        "title": "Receive customer inquiries",
+        "description": "Interested customers contact you directly through the contact details you choose to share."
       },
       "3": {
-        "title": "Grow your business",
-        "description": "Complete your tasks, get paid securely, and boost your reputation through client reviews."
+        "title": "Build your local presence",
+        "description": "Keep your profile up to date and grow your visibility in your city and neighborhood."
       }
     },
-    "details": "Details"
+    "details": "Details",
+    "tabs_label": "Choose a journey",
+    "client_cta": "Start exploring services",
+    "provider_cta": "Create your professional profile"
   },
   "services_section": {
-    "title": "Premium Services",
-    "description": "Exceptional quality and verified professionals for your every need across Morocco.",
+    "title": "A service for every need.",
+    "description": "Pick a category to see the professionals listed near you across Morocco.",
     "book_expert": "Book This Expert",
     "categories": {
       "home_services": "Home Services",
@@ -226,8 +267,21 @@
       "plumbing_description": "Expert leak repairs, pipe installations, and bathroom maintenance by certified professionals.",
       "cleaning_description": "Professional deep cleaning for homes and offices. Flexible scheduling to fit your life.",
       "handyman_description": "Versatile experts for furniture assembly, mounting, and general home improvements.",
-      "gardening_description": "Complete lawn care, landscaping, and outdoor maintenance to keep your garden beautiful."
-    }
+      "gardening_description": "Complete lawn care, landscaping, and outdoor maintenance to keep your garden beautiful.",
+      "default_title": "Service",
+      "default_description": ""
+    },
+    "eyebrow": "Explore services",
+    "view_all": "Explore all services",
+    "view": "View professionals",
+    "loading": "Loading services",
+    "error_title": "Services are unavailable",
+    "error_description": "We could not load the service list right now. Please try again.",
+    "retry": "Try again",
+    "empty_title": "No services listed yet",
+    "empty_description": "New services appear here as soon as they are added to Khadamat.",
+    "more": "More services",
+    "empty_action": "Browse listings"
   },
   "members": {
     "add_member": "Add Professional",
@@ -318,31 +372,41 @@
     },
     "brand": {
       "name": "Khadamat",
-      "description": "Connecting skilled professionals with people who need to get things done. Quality service, guaranteed."
+      "description": "A local services directory for Morocco. Discover professionals by service and area, then contact them directly."
     },
     "columns": {
       "company": "Company",
       "support": "Support",
-      "getInTouch": "Get in Touch"
+      "getInTouch": "Get in Touch",
+      "explore": "Explore",
+      "professionals": "For professionals",
+      "contact": "Contact"
     },
     "links": {
-      "about": "About Us",
+      "about": "About Khadamat",
       "careers": "Careers",
       "blog": "Our Blog",
       "press": "Press",
       "faq": "Help Center",
       "safety": "Safety",
       "terms": "Terms of Service",
-      "privacy": "Privacy Policy"
+      "privacy": "Privacy Policy",
+      "home": "Home",
+      "services": "Services",
+      "search": "Search",
+      "how_it_works": "How it works",
+      "become_pro": "Become a professional",
+      "contact": "Contact"
     },
     "contact": {
       "text": "Questions or feedback? We’d love to hear from you.",
-      "button": "Contact Us"
+      "button": "Contact the team"
     },
     "bottom": {
-      "rights": "All rights reserved. Made By ",
+      "rights": "All rights reserved.",
       "language": "English (US)"
-    }
+    },
+    "direct_note": "Khadamat connects customers and professionals directly. Bookings, pricing and payments are agreed between both parties."
   },
   "services_page": {
     "title": "Services Management",
@@ -364,7 +428,8 @@
     "deleted_success": "Item deleted successfully.",
     "error_message": "An error occurred while deleting. Please try again.",
     "upload_click": "Click to upload or drag and drop",
-    "action": "Action"
+    "action": "Action",
+    "loading": "Loading…"
   },
   "dashboard": {
     "welcome": "Welcome",
@@ -663,5 +728,94 @@
     "report_worker_submit_btn": "Submit Report",
     "report_worker_success_msg": "Report submitted successfully",
     "report_worker_cancel_btn": "Cancel"
+  },
+  "home": {
+    "trust": {
+      "eyebrow": "Why Khadamat",
+      "title": "A simpler, more human way to find local help.",
+      "description": "No noise and no invented ratings. Just the information you need to choose a professional and start a conversation.",
+      "items": {
+        "local": {
+          "title": "Search by service and neighborhood",
+          "description": "Start with what you need, then choose your city and area to see professionals nearby."
+        },
+        "profiles": {
+          "title": "Read profiles before you call",
+          "description": "See the service, description and location each professional chooses to share."
+        },
+        "contact": {
+          "title": "Talk to the person directly",
+          "description": "Reach out by phone, message or WhatsApp and agree on the details together."
+        },
+        "support": {
+          "title": "A team you can ask",
+          "description": "If something is unclear, the Khadamat team is one message away."
+        }
+      }
+    },
+    "featured": {
+      "eyebrow": "Featured on Khadamat",
+      "title": "Meet the people behind the work.",
+      "description": "Real profiles from the Khadamat directory. Open a profile to see the full details and contact options.",
+      "browse_all": "Browse all professionals",
+      "error": "Please try again, or browse the full directory.",
+      "empty_title": "No professional profiles yet",
+      "empty_description": "Try searching by service or city to see everyone available on Khadamat.",
+      "start_search": "Start a search",
+      "view_profile": "View profile",
+      "unnamed": "Local professional",
+      "error_title": "Profiles could not be loaded"
+    },
+    "cta": {
+      "eyebrow": "For professionals",
+      "title": "Your craft deserves to be found.",
+      "description": "Join the Khadamat directory with a clear profile. Customers can discover your service, understand what you offer and contact you directly.",
+      "benefits": {
+        "profile": "Create a professional profile with your service and location",
+        "visibility": "Help customers in your city find and understand what you offer",
+        "contact": "Receive inquiries through the contact details you choose to share",
+        "control": "Keep your profile and availability details up to date"
+      },
+      "primary": "Become a professional",
+      "secondary": "See how it works",
+      "card_title": "Your profile, your service, your area",
+      "card_text": "Start with the details that matter to local customers.",
+      "image_alt": "A professional offering services on Khadamat",
+      "image_caption": "Local skills, close to home"
+    },
+    "faq": {
+      "eyebrow": "Questions and answers",
+      "title": "Good to know before you reach out.",
+      "description": "A quick look at how Khadamat works today. If your question is not here, the team is happy to help.",
+      "contact_title": "Still have a question?",
+      "contact_text": "Send the Khadamat team a message and we will get back to you.",
+      "contact_button": "Contact us",
+      "items": {
+        "1": {
+          "question": "What is Khadamat?",
+          "answer": "Khadamat is a local services directory that helps people in Morocco discover professionals by service, city and neighborhood. You can open a profile and contact the professional directly."
+        },
+        "2": {
+          "question": "How do I find a professional?",
+          "answer": "Start with a service, then choose your city and neighborhood. Browse the profiles that appear, open the one that fits your needs and use the contact options shown on the profile."
+        },
+        "3": {
+          "question": "How do I book or arrange a service?",
+          "answer": "Khadamat does not process bookings or payments. You arrange the details directly with the professional by phone, message or WhatsApp."
+        },
+        "4": {
+          "question": "Can I compare professionals?",
+          "answer": "Yes. Open the profiles in your search results to compare the service, description and location each professional chooses to share before you get in touch."
+        },
+        "5": {
+          "question": "How do I become a professional on Khadamat?",
+          "answer": "Use the Become a Professional page to submit your details. The Khadamat team reviews applications and follows up with the next steps."
+        },
+        "6": {
+          "question": "How do I leave feedback or report an issue?",
+          "answer": "Where a rating or report action is available on a profile or search result, use it to share your feedback. For anything else, contact the Khadamat team through the contact page."
+        }
+      }
+    }
   }
 }

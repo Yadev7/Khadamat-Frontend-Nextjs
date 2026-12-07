@@ -50,7 +50,6 @@
 
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './en.json';
 import fr from './fr.json';
 import ar from './ar.json';
@@ -61,19 +60,21 @@ const resources = {
   fr: { translation: fr },
 };
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
+export const supportedLanguages = ['ar', 'en', 'fr'] as const;
+export type SupportedLanguage = (typeof supportedLanguages)[number];
+
+export const isSupportedLanguage = (value?: string | null): value is SupportedLanguage =>
+  !!value && (supportedLanguages as readonly string[]).includes(value);
+
+const defaultLanguage: SupportedLanguage = 'ar';
+
+if (!i18n.isInitialized) {
+  i18n.use(initReactI18next).init({
     resources,
-    fallbackLng: 'ar',
-    supportedLngs: ['ar', 'en', 'fr'],
-    detection: {
-      order: ['localStorage', 'cookie', 'navigator', 'htmlTag'],
-      lookupLocalStorage: 'i18nextLng',
-      lookupCookie: 'i18nextLng',
-      caches: ['localStorage', 'cookie'],
-    },
+    lng: defaultLanguage,
+    fallbackLng: defaultLanguage,
+    supportedLngs: [...supportedLanguages],
+    initImmediate: false,
     interpolation: {
       escapeValue: false,
     },
@@ -81,5 +82,6 @@ i18n
       useSuspense: false, // Prevents SSR suspense blocking in App Router
     },
   });
+}
 
 export default i18n;

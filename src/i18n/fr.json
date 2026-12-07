@@ -1,9 +1,9 @@
 {
   "hero": {
-    "title": "Bienvenue sur Khadamat",
-    "subtitle": "Votre plateforme tout-en-un pour trouver et offrir des services de qualité.",
+    "title": "Trouvez le bon professionnel, dans votre quartier.",
+    "subtitle": "Parcourez les services locaux, comparez les profils professionnels et contactez directement la personne qui correspond à votre besoin.",
     "get_started": "Commencer",
-    "become_tasker": "Devenir prestataire",
+    "become_tasker": "Devenir professionnel",
     "verified_pro": "Professionnel vérifié",
     "services": {
       "title": {
@@ -24,7 +24,32 @@
         "handyman": "Comptez sur des bricoleurs qualifiés pour gérer diverses tâches de maintenance et de réparation autour de votre maison.",
         "gardening": "Profitez de services de jardinage spécialisés pour améliorer la beauté de votre jardin et de votre maison."
       }
-    }
+    },
+    "eyebrow": "Des professionnels locaux, près de chez vous",
+    "find_pro": "Trouver un professionnel",
+    "join_pro": "Proposer mes services",
+    "trust_points": {
+      "1": "Recherchez par ville et quartier",
+      "2": "Comparez de vrais profils professionnels",
+      "3": "Contactez directement les professionnels"
+    },
+    "search_title": "De quoi avez-vous besoin ?",
+    "search_subtitle": "Choisissez un service, puis affinez par ville.",
+    "service_first": "Recherche par service",
+    "popular": "Populaires :",
+    "search_error": "Choisissez un service ou une ville pour commencer.",
+    "choose_city_first": "Choisissez d'abord une ville",
+    "no_areas": "Aucun quartier répertorié",
+    "no_cities": "Aucune ville disponible pour l'instant.",
+    "no_services": "Aucun service disponible pour l'instant.",
+    "showcase_label": "Services disponibles sur Khadamat",
+    "showcase_card_title": "Local. Direct. Simple.",
+    "showcase_card_text": "Commencez par un service, puis choisissez votre zone.",
+    "title_lead": "Le bon professionnel,",
+    "title_accent": "au coin de la rue.",
+    "image_caption": "Khadamat · Maroc",
+    "main_image_alt": "Un professionnel de la plomberie au travail",
+    "secondary_image_alt": "Une professionnelle du nettoyage à domicile"
   },
   "become_tasker_page": {
     "title": "Devenir prestataire de services",
@@ -73,7 +98,19 @@
     "reports": "Signalements",
     "logout": "Se déconnecter",
     "profile": "Profil",
-    "dashboard": "Tableau de bord"
+    "dashboard": "Tableau de bord",
+    "home": "Accueil",
+    "services": "Services",
+    "how_it_works": "Comment ça marche",
+    "become_pro": "Devenir professionnel",
+    "get_started": "Commencer",
+    "language": "Langue",
+    "main_navigation": "Navigation principale",
+    "mobile_navigation": "Navigation mobile",
+    "account_menu": "Menu du compte",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "local_services": "Services locaux"
   },
   "sign_in": {
     "title": "Se connecter a votre compte",
@@ -110,7 +147,8 @@
     "call": "Appeler",
     "message": "Envoyer un message",
     "record_audio": "Enregistrer un audio",
-    "details": "Détails"
+    "details": "Détails",
+    "reset": "Réinitialiser les filtres"
   },
   "forgot_password_page": {
     "title": "Récupération de mot de passe",
@@ -168,52 +206,55 @@
     "audio_saved": "Audio Enregistré",
     "contact_provider": "Contactez le professionel",
     "about": "Description",
-    "audio":"Introduction vocale (optionnel)",
-    "video":"Introduction vidéo (optionnel)",
+    "audio": "Introduction vocale (optionnel)",
+    "video": "Introduction vidéo (optionnel)",
     "no_audio": "Aucune introduction vocale",
     "no_video": "Aucune introduction vidéo"
   },
   "how_it_works": {
-    "process": "Le processus",
-    "title": "Comment ça marche",
-    "description": "Faire vos tâches au Maroc n'a jamais été aussi facile. Suivez ces trois étapes simples pour commencer.",
+    "process": "Un processus simple",
+    "title": "De la première recherche à la bonne personne.",
+    "description": "Khadamat vous aide à découvrir des professionnels locaux et à démarrer la conversation directement. Aucun compte n'est nécessaire pour parcourir les profils.",
     "tabs": {
-      "client": "Pour les Clients",
-      "provider": "Pour les Experts"
+      "client": "Pour les clients",
+      "provider": "Pour les professionnels"
     },
     "client_steps": {
       "1": {
-        "title": "Trouvez votre expert",
-        "description": "Parcourez les professionnels les mieux notés au Maroc. Filtrez par prix, compétences et avis réels des utilisateurs."
+        "title": "Recherchez par service et zone",
+        "description": "Indiquez votre besoin et votre emplacement. Parcourez les professionnels de votre ville ou quartier."
       },
       "2": {
-        "title": "Réservez et planifiez",
-        "description": "Choisissez un horaire qui correspond à votre emploi du temps. Réservation instantanée avec des experts locaux disponibles dès aujourd'hui."
+        "title": "Comparez les profils",
+        "description": "Ouvrez un profil pour voir le service, la description, la zone et les options de contact disponibles."
       },
       "3": {
-        "title": "Gérez tout",
-        "description": "Discutez en toute sécurité, suivez les progrès, payez et laissez un avis - tout cela via notre tableau de bord simplifié."
+        "title": "Contactez directement",
+        "description": "Appelez, envoyez un message ou discutez sur WhatsApp pour convenir ensemble des détails et du timing."
       }
     },
     "provider_steps": {
       "1": {
-        "title": "Créez votre profil",
-        "description": "Inscrivez-vous gratuitement, mettez en avant vos compétences, vos tarifs et vos services pour attirer des clients au Maroc."
+        "title": "Créez votre profil professionnel",
+        "description": "Ajoutez votre service, votre description et votre zone pour que les clients puissent vous trouver."
       },
       "2": {
-        "title": "Gérez vos demandes",
-        "description": "Recevez des demandes de réservation directes et gérez votre emploi du temps via votre tableau de bord dédié."
+        "title": "Recevez les demandes",
+        "description": "Les clients intéressés vous contactent directement via les coordonnées que vous choisissez de partager."
       },
       "3": {
-        "title": "Développez votre activité",
-        "description": "Réalisez vos missions, recevez vos paiements de manière sécurisée et boostez votre réputation grâce aux avis des clients."
+        "title": "Développez votre présence locale",
+        "description": "Gardez votre profil à jour et gagnez en visibilité dans votre ville et votre quartier."
       }
     },
-    "details": "Détails"
+    "details": "Détails",
+    "tabs_label": "Choisissez votre parcours",
+    "client_cta": "Commencer à explorer les services",
+    "provider_cta": "Créer mon profil professionnel"
   },
   "services_section": {
-    "title": "Services Premium",
-    "description": "Qualité exceptionnelle et professionnels vérifiés pour tous vos besoins à travers le Maroc.",
+    "title": "Un service pour chaque besoin.",
+    "description": "Choisissez une catégorie pour découvrir les professionnels près de chez vous au Maroc.",
     "book_expert": "Réservez cet expert",
     "categories": {
       "home_services": "Services à domicile",
@@ -226,8 +267,21 @@
       "plumbing_description": "Réparations de fuites expertes, installations de tuyaux et maintenance de salle de bain par des professionnels certifiés.",
       "cleaning_description": "Nettoyage en profondeur professionnel pour les maisons et les bureaux. Planification flexible pour s'adapter à votre vie.",
       "handyman_description": "Experts polyvalents pour l'assemblage de meubles, le montage et les améliorations générales de la maison.",
-      "gardening_description": "Entretien complet de la pelouse, aménagement paysager et maintenance extérieure pour garder votre jardin magnifique."
-    }
+      "gardening_description": "Entretien complet de la pelouse, aménagement paysager et maintenance extérieure pour garder votre jardin magnifique.",
+      "default_title": "Service",
+      "default_description": ""
+    },
+    "eyebrow": "Explorer les services",
+    "view_all": "Explorer tous les services",
+    "view": "Voir les professionnels",
+    "loading": "Chargement des services",
+    "error_title": "Services indisponibles",
+    "error_description": "Impossible de charger la liste des services pour le moment. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "empty_title": "Aucun service répertorié pour l'instant",
+    "empty_description": "Les nouveaux services apparaissent ici dès qu'ils sont ajoutés à Khadamat.",
+    "more": "Plus de services",
+    "empty_action": "Parcourir les annonces"
   },
   "members": {
     "add_member": "Ajouter Un Membre",
@@ -318,31 +372,41 @@
     },
     "brand": {
       "name": "Khadamat",
-      "description": "Connecter des professionnels qualifiés avec des personnes qui ont besoin de faire avancer leurs projets. Qualité garantie."
+      "description": "Un annuaire de services locaux au Maroc. Découvrez des professionnels par service et par zone, puis contactez-les directement."
     },
     "columns": {
       "company": "Entreprise",
       "support": "Support",
-      "getInTouch": "Contactez-nous"
+      "getInTouch": "Contactez-nous",
+      "explore": "Explorer",
+      "professionals": "Pour les professionnels",
+      "contact": "Contact"
     },
     "links": {
-      "about": "À propos",
+      "about": "À propos de Khadamat",
       "careers": "Carrières",
       "blog": "Notre Blog",
       "press": "Presse",
       "faq": "Centre d'aide",
       "safety": "Sécurité",
       "terms": "Conditions d'utilisation",
-      "privacy": "Politique de confidentialité"
+      "privacy": "Politique de confidentialité",
+      "home": "Accueil",
+      "services": "Services",
+      "search": "Recherche",
+      "how_it_works": "Comment ça marche",
+      "become_pro": "Devenir professionnel",
+      "contact": "Contact"
     },
     "contact": {
       "text": "Des questions ou des commentaires ? Nous aimerions avoir de vos nouvelles.",
-      "button": "Contactez-nous"
+      "button": "Contacter l'équipe"
     },
     "bottom": {
-      "rights": "Tous droits réservés. Fait par ",
+      "rights": "Tous droits réservés.",
       "language": "Français"
-    }
+    },
+    "direct_note": "Khadamat met en relation directe clients et professionnels. Les réservations, tarifs et paiements sont convenus entre les deux parties."
   },
   "services_page": {
     "title": "Gestion des Services",
@@ -364,7 +428,8 @@
     "deleted_success": "L'élément a été supprimé avec succès.",
     "upload_click": "Cliquez pour télécharger ou glisser-déposer",
     "error_message": "Une erreur s'est produite lors du téléchargement ou de l'enregistrement.",
-    "actions": "Actions"
+    "actions": "Actions",
+    "loading": "Chargement…"
   },
   "dashboard": {
     "welcome": "Bienvenue",
@@ -650,5 +715,94 @@
     "report_worker_success_msg": "Signalement soumis avec succès",
     "report_worker_cancel_btn": "Annuler",
     "report_worker_error_msg": "Échec de la soumission du signalement. Veuillez réessayer."
+  },
+  "home": {
+    "trust": {
+      "eyebrow": "Pourquoi Khadamat",
+      "title": "Une façon plus simple et plus humaine de trouver de l'aide locale.",
+      "description": "Pas de bruit, pas de notes inventées. Juste les informations nécessaires pour choisir un professionnel et démarrer la conversation.",
+      "items": {
+        "local": {
+          "title": "Recherchez par service et quartier",
+          "description": "Commencez par votre besoin, puis choisissez votre ville et votre quartier pour voir les professionnels à proximité."
+        },
+        "profiles": {
+          "title": "Consultez les profils avant d'appeler",
+          "description": "Découvrez le service, la description et la zone que chaque professionnel choisit de partager."
+        },
+        "contact": {
+          "title": "Parlez directement à la personne",
+          "description": "Appelez, envoyez un message ou discutez sur WhatsApp et convenez ensemble des détails."
+        },
+        "support": {
+          "title": "Une équipe à votre écoute",
+          "description": "Si quelque chose n'est pas clair, l'équipe Khadamat est à un message."
+        }
+      }
+    },
+    "featured": {
+      "eyebrow": "À la une sur Khadamat",
+      "title": "Rencontrez les personnes derrière le travail.",
+      "description": "De vrais profils de l'annuaire Khadamat. Ouvrez un profil pour voir tous les détails et les options de contact.",
+      "browse_all": "Voir tous les professionnels",
+      "error": "Veuillez réessayer ou parcourir l'annuaire complet.",
+      "empty_title": "Aucun profil professionnel pour l'instant",
+      "empty_description": "Essayez une recherche par service ou par ville pour voir tous les professionnels disponibles sur Khadamat.",
+      "start_search": "Lancer une recherche",
+      "view_profile": "Voir le profil",
+      "unnamed": "Professionnel local",
+      "error_title": "Impossible de charger les profils"
+    },
+    "cta": {
+      "eyebrow": "Pour les professionnels",
+      "title": "Votre savoir-faire mérite d'être trouvé.",
+      "description": "Rejoignez l'annuaire Khadamat avec un profil clair. Les clients peuvent découvrir votre service, comprendre votre offre et vous contacter directement.",
+      "benefits": {
+        "profile": "Créez un profil professionnel avec votre service et votre zone",
+        "visibility": "Aidez les clients de votre ville à vous trouver et à comprendre votre offre",
+        "contact": "Recevez des demandes via les coordonnées que vous choisissez de partager",
+        "control": "Gardez votre profil et vos informations à jour"
+      },
+      "primary": "Devenir professionnel",
+      "secondary": "Voir comment ça marche",
+      "card_title": "Votre profil, votre service, votre zone",
+      "card_text": "Commencez par les informations qui comptent pour les clients locaux.",
+      "image_alt": "Un professionnel proposant ses services sur Khadamat",
+      "image_caption": "Des talents locaux, près de chez vous"
+    },
+    "faq": {
+      "eyebrow": "Questions et réponses",
+      "title": "Bon à savoir avant de nous contacter.",
+      "description": "Un aperçu rapide du fonctionnement de Khadamat aujourd'hui. Si votre question n'est pas ici, l'équipe est là pour vous aider.",
+      "contact_title": "Encore une question ?",
+      "contact_text": "Envoyez un message à l'équipe Khadamat et nous vous répondrons.",
+      "contact_button": "Nous contacter",
+      "items": {
+        "1": {
+          "question": "Qu'est-ce que Khadamat ?",
+          "answer": "Khadamat est un annuaire de services locaux qui aide les particuliers au Maroc à découvrir des professionnels par service, ville et quartier. Vous pouvez ouvrir un profil et contacter directement le professionnel."
+        },
+        "2": {
+          "question": "Comment trouver un professionnel ?",
+          "answer": "Commencez par un service, puis choisissez votre ville et votre quartier. Parcourez les profils proposés, ouvrez celui qui correspond à votre besoin et utilisez les options de contact affichées."
+        },
+        "3": {
+          "question": "Comment réserver ou organiser une prestation ?",
+          "answer": "Khadamat ne gère pas les réservations ni les paiements. Vous convenez des détails directement avec le professionnel par téléphone, message ou WhatsApp."
+        },
+        "4": {
+          "question": "Puis-je comparer plusieurs professionnels ?",
+          "answer": "Oui. Ouvrez les profils de vos résultats pour comparer le service, la description et la zone que chaque professionnel choisit de partager avant de le contacter."
+        },
+        "5": {
+          "question": "Comment devenir professionnel sur Khadamat ?",
+          "answer": "Utilisez la page Devenir professionnel pour envoyer vos informations. L'équipe Khadamat examine les demandes et vous recontacte pour la suite."
+        },
+        "6": {
+          "question": "Comment laisser un avis ou signaler un problème ?",
+          "answer": "Lorsqu'une action de note ou de signalement est disponible sur un profil ou un résultat de recherche, utilisez-la pour partager votre retour. Pour toute autre question, contactez l'équipe Khadamat via la page de contact."
+        }
+      }
+    }
   }
 }

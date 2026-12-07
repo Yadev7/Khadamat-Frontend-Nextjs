@@ -1,118 +1,243 @@
-'use client';
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import CountUp from 'react-countup';
-import { useInView } from 'react-intersection-observer';
-import { Facebook, Twitter, Instagram, Linkedin, Globe } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+﻿"use client";
 
-const Footer = () => {
-  const { t } = useTranslation();
-  const [startCounting, setStartCounting] = useState(false);
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+interface FooterNavItem {
+  href: string;
+  key: string;
+  label: string;
+}
+
+const EXPLORE_LINKS: readonly FooterNavItem[] = [
+  { href: "/", key: "home", label: "Home" },
+  { href: "/#services", key: "services", label: "Services" },
+  { href: "/search", key: "search", label: "Search" },
+  { href: "/how-it-works", key: "how_it_works", label: "How it works" },
+] as const;
+
+const PROFESSIONAL_LINKS: readonly FooterNavItem[] = [
+  {
+    href: "/become-tasker",
+    key: "become_pro",
+    label: "Become a professional",
+  },
+  { href: "/about", key: "about", label: "About Khadamat" },
+  { href: "/contact", key: "contact", label: "Contact" },
+] as const;
+
+export default function Footer() {
+  const { t, ready } = useTranslation();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (inView) setStartCounting(true);
-  }, [inView]);
+    setMounted(true);
+  }, []);
+
+  const translate = (key: string, fallback: string) =>
+    mounted && ready ? t(key, fallback) : fallback;
+
+  const year = new Date().getFullYear();
+  const brandTitle = translate("header.title", "Khadamat");
+  const email = translate(
+    "contact.new_dev_maroc.email",
+    "contact@newdevmaroc.com"
+  );
+  const phoneDisplay = translate(
+    "contact.new_dev_maroc.phone",
+    "+212 5 35 65 07 57"
+  );
+  const phoneHref = phoneDisplay.replace(/[^\d+]/g, "");
 
   return (
-    <footer className="bg-gray-950 text-white border-t border-gray-800">
-      {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-
-          {/* Column 1: Brand & Bio */}
-          <div className="col-span-1 lg:col-span-1 space-y-6">
-            <div className="flex items-center group cursor-pointer">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform">
-                <span className="text-white font-black text-xl">S</span>
-              </div>
-              {/* Used ms-3 instead of ml-3 for RTL compatibility */}
-              <span className="ms-3 text-2xl font-bold tracking-tight">{t('footer.brand.name')}</span>
-            </div>
-            <p className="text-gray-400 leading-relaxed">
-              {t('footer.brand.description')}
+    <footer className="bg-[#17131f] text-white">
+      <div className="section-shell py-16 lg:py-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_0.75fr_0.9fr_1fr] lg:gap-10">
+          <div>
+            <Link
+              href="/"
+              className="group inline-flex items-baseline gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
+              aria-label={`${brandTitle} — ${translate("header.home", "Home")}`}
+            >
+              <span
+                dir="ltr"
+                className="font-display text-[30px] font-semibold lowercase leading-none tracking-[-0.03em]"
+              >
+                khadamat
+                <span className="text-clay">.</span>
+              </span>
+              <span className="hidden text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 sm:block">
+                {translate("header.local_services", "Services locaux")}
+              </span>
+            </Link>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/65">
+              {translate(
+                "footer.brand.description",
+                "A local services directory for Morocco. Discover professionals by service and area, then contact them directly."
+              )}
             </p>
-            <div className="flex space-x-4 rtl:space-x-reverse">
-              <SocialIcon icon={<Facebook size={20} />} />
-              <SocialIcon icon={<Twitter size={20} />} />
-              <SocialIcon icon={<Instagram size={20} />} />
-              <SocialIcon icon={<Linkedin size={20} />} />
-            </div>
+            <p className="mt-6 max-w-sm border-t border-white/10 pt-4 text-xs leading-6 text-white/50">
+              {translate(
+                "footer.direct_note",
+                "Khadamat connects customers and professionals directly. Bookings, pricing and payments are agreed between both parties."
+              )}
+            </p>
           </div>
 
-          {/* Column 2: Quick Links */}
+          <FooterColumn title={translate("footer.columns.explore", "Explore")}>
+            {EXPLORE_LINKS.map((link) => (
+              <FooterLink key={link.key} href={link.href}>
+                {translate(`footer.links.${link.key}`, link.label)}
+              </FooterLink>
+            ))}
+          </FooterColumn>
+
+          <FooterColumn
+            title={translate(
+              "footer.columns.professionals",
+              "For professionals"
+            )}
+          >
+            {PROFESSIONAL_LINKS.map((link) => (
+              <FooterLink key={link.key} href={link.href}>
+                {translate(`footer.links.${link.key}`, link.label)}
+              </FooterLink>
+            ))}
+          </FooterColumn>
+
           <div>
-            <h4 className="text-lg font-bold mb-6 text-white">{t('footer.columns.company')}</h4>
-            <ul className="space-y-4">
-              <FooterLink href="/about">{t('footer.links.about')}</FooterLink>
-              <FooterLink href="/careers">{t('footer.links.careers')}</FooterLink>
-              <FooterLink href="/blog">{t('footer.links.blog')}</FooterLink>
-              <FooterLink href="/press">{t('footer.links.press')}</FooterLink>
+            <h3 className="text-[13px] font-semibold text-white/80">
+              {translate("footer.columns.contact", "Contact")}
+            </h3>
+            <ul className="mt-4 space-y-3 text-sm text-white/65">
+              <li>
+                <a
+                  href={`mailto:${email}`}
+                  className="flex items-start gap-2.5 rounded transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+                >
+                  <Mail
+                    className="mt-0.5 size-4 shrink-0 text-clay"
+                    aria-hidden="true"
+                  />
+                  <span dir="ltr" className="break-all">
+                    {email}
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`tel:${phoneHref}`}
+                  className="flex items-start gap-2.5 rounded transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+                >
+                  <Phone
+                    className="mt-0.5 size-4 shrink-0 text-clay"
+                    aria-hidden="true"
+                  />
+                  <span dir="ltr">{phoneDisplay}</span>
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin
+                  className="mt-0.5 size-4 shrink-0 text-clay"
+                  aria-hidden="true"
+                />
+                <span>
+                  {translate(
+                    "contact.new_dev_maroc.address",
+                    "2nd Floor No. 7, Rayane Offices, Av St Louis, Fes"
+                  )}
+                </span>
+              </li>
             </ul>
-          </div>
-
-          {/* Column 3: Support */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 text-white">{t('footer.columns.support')}</h4>
-            <ul className="space-y-4">
-              <FooterLink href="/faq">{t('footer.links.faq')}</FooterLink>
-              <FooterLink href="/safety">{t('footer.links.safety')}</FooterLink>
-              <FooterLink href="/terms">{t('footer.links.terms')}</FooterLink>
-              <FooterLink href="/privacy">{t('footer.links.privacy')}</FooterLink>
-            </ul>
-          </div>
-
-          {/* Column 4: Contact/CTA */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 text-white">{t('footer.columns.getInTouch')}</h4>
-            <p className="text-gray-400 mb-4">{t('footer.contact.text')}</p>
             <Link
               href="/contact"
-              className="inline-block w-full py-3 px-6 text-center rounded-xl bg-white text-black font-bold hover:bg-gray-200 transition-colors"
+              className="group mt-5 inline-flex items-center gap-1.5 border-b border-white/20 pb-1 text-sm font-semibold text-white/85 transition-colors hover:border-clay hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
             >
-              {t('footer.contact.button')}
+              <span>{translate("footer.contact.button", "Contact the team")}</span>
+              <ArrowUpRight
+                className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Bottom Copyright Bar */}
-      <div className="bg-black/50 py-8 border-t border-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-sm text-center">
-            © {new Date().getFullYear()} {t('footer.brand.name')} {t('footer.bottom.rights')}
-            <Link href="https://newdevmaroc.com/" className="text-white text-bold">
+      <div className="border-t border-white/10">
+        <div className="section-shell flex flex-col items-center justify-between gap-3 py-6 text-center md:flex-row md:text-start">
+          <p className="text-xs text-white/50">
+            © {year} {brandTitle} ·{" "}
+            {translate("footer.bottom.rights", "All rights reserved.")} ·{" "}
+            <a
+              href="https://newdevmaroc.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            >
               New Dev Maroc
-            </Link>
+            </a>
           </p>
-          <div className="flex items-center space-x-6 text-gray-500 text-sm rtl:space-x-reverse">
-            <span className="flex items-center gap-1 hover:text-white cursor-pointer transition-colors">
-              <Globe size={14} /> {t('footer.bottom.language')}
-            </span>
-          </div>
+          <nav
+            aria-label={translate("footer.bottom.nav_label", "Footer navigation")}
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-white/55"
+          >
+            <Link
+              href="/about"
+              className="transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            >
+              {translate("footer.links.about", "About")}
+            </Link>
+            <Link
+              href="/contact"
+              className="transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            >
+              {translate("footer.links.contact", "Contact")}
+            </Link>
+            <Link
+              href="/become-tasker"
+              className="transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            >
+              {translate("footer.links.become_pro", "For professionals")}
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>
   );
-};
+}
 
-// Helper Components
-const FooterLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <li>
-    <Link href={href} className="text-gray-400 hover:text-blue-400 transition-colors duration-200">
-      {children}
-    </Link>
-  </li>
-);
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <h3 className="text-[13px] font-semibold text-white/80">{title}</h3>
+      <ul className="mt-4 space-y-3">{children}</ul>
+    </div>
+  );
+}
 
-const SocialIcon = ({ icon }: { icon: React.ReactNode }) => (
-  <button className="p-2 bg-gray-900 rounded-lg text-gray-400 hover:bg-blue-600 hover:text-white transition-all duration-300">
-    {icon}
-  </button>
-);
-
-export default Footer;
+function FooterLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="text-sm text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+      >
+        {children}
+      </Link>
+    </li>
+  );
+}

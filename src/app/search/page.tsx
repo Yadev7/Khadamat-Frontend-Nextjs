@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { Suspense, useState, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { MapPin, LayoutGrid, HandPlatter, ChevronDown, Search, ArrowRight, Loader2, Map as MapIcon, Grid, PlusCircle } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -152,7 +152,7 @@ const CompactSelect = ({ label, icon, options, value, selectedValueId, onChange,
   );
 };
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { t, i18n } = useTranslation();
@@ -668,5 +668,19 @@ export default function SearchPage() {
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
       `}</style>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-[70vh] place-items-center text-sm text-slate-500">
+          Loading…
+        </div>
+      }
+    >
+      <SearchPageContent />
+    </Suspense>
   );
 }
