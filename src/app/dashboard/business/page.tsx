@@ -222,6 +222,15 @@ export default function BusinessesPage() {
           <textarea id="swal-descrAr" class="swal2-textarea" style="margin:0;height:80px;direction:rtl" placeholder="الوصف بالعربية">${business.descrAr || ''}</textarea>
           <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-top:6px">Website URL</label>
           <input id="swal-url" class="swal2-input" style="margin:0" placeholder="https://..." value="${business.businessUrlSite || ''}">
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-top:6px">Image (Flyer)</label>
+          <input id="swal-flyer" type="file" accept="image/*" style="margin:0;width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:13px;">
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">Video</label>
+          <select id="swal-video-lang" style="margin:0;width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:13px;">
+            <option value="videoFr">French (videoFr)</option>
+            <option value="videoEn">English (videoEn)</option>
+            <option value="videoAr">Arabic (videoAr)</option>
+          </select>
+          <input id="swal-video" type="file" accept="video/*" style="margin:0;width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:13px;">
         </div>
       `,
       width: 560,
@@ -230,21 +239,58 @@ export default function BusinessesPage() {
       cancelButtonColor: '#94a3b8',
       cancelButtonText: t('dashboard.business.cancel_button_text'),
       confirmButtonText: t('dashboard.business.confirm_update'),
-      preConfirm: () => ({
-        nameEn: (document.getElementById('swal-nameEn') as HTMLInputElement)?.value,
-        nameFr: (document.getElementById('swal-nameFr') as HTMLInputElement)?.value,
-        nameAr: (document.getElementById('swal-nameAr') as HTMLInputElement)?.value,
-        descrEn: (document.getElementById('swal-descrEn') as HTMLTextAreaElement)?.value,
-        descrFr: (document.getElementById('swal-descrFr') as HTMLTextAreaElement)?.value,
-        descrAr: (document.getElementById('swal-descrAr') as HTMLTextAreaElement)?.value,
-        businessUrlSite: (document.getElementById('swal-url') as HTMLInputElement)?.value,
-      }),
+      preConfirm: () => {
+        const flyerFile = (document.getElementById('swal-flyer') as HTMLInputElement)?.files?.[0] || null;
+        const videoFile = (document.getElementById('swal-video') as HTMLInputElement)?.files?.[0] || null;
+        const videoLang = (document.getElementById('swal-video-lang') as HTMLSelectElement)?.value || 'videoFr';
+        return {
+          nameEn: (document.getElementById('swal-nameEn') as HTMLInputElement)?.value,
+          nameFr: (document.getElementById('swal-nameFr') as HTMLInputElement)?.value,
+          nameAr: (document.getElementById('swal-nameAr') as HTMLInputElement)?.value,
+          descrEn: (document.getElementById('swal-descrEn') as HTMLTextAreaElement)?.value,
+          descrFr: (document.getElementById('swal-descrFr') as HTMLTextAreaElement)?.value,
+          descrAr: (document.getElementById('swal-descrAr') as HTMLTextAreaElement)?.value,
+          businessUrlSite: (document.getElementById('swal-url') as HTMLInputElement)?.value,
+          flyerFile,
+          videoFile,
+          videoLang,
+        };
+      },
     });
 
     if (!formValues) return;
 
     try {
-      await updateBusiness(business.id, formValues);
+      MySwal.fire({
+        title: 'Updating...',
+        text: 'Uploading files and saving changes.',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      const payload: any = {
+        nameEn: formValues.nameEn,
+        nameFr: formValues.nameFr,
+        nameAr: formValues.nameAr,
+        descrEn: formValues.descrEn,
+        descrFr: formValues.descrFr,
+        descrAr: formValues.descrAr,
+        businessUrlSite: formValues.businessUrlSite,
+      };
+
+      if (formValues.flyerFile) {
+        const up = await uploadFile(formValues.flyerFile);
+        const id = up?.id || up?.data?.id || up?.file?.id;
+        if (id) payload.flyer = { id: String(id) };
+      }
+
+      if (formValues.videoFile) {
+        const up = await uploadFile(formValues.videoFile);
+        const id = up?.id || up?.data?.id || up?.file?.id;
+        if (id) payload[formValues.videoLang] = { id: String(id) };
+      }
+
+      await updateBusiness(business.id, payload);
       await MySwal.fire({
         icon: 'success',
         title: 'Updated!',
