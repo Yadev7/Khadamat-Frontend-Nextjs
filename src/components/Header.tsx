@@ -46,6 +46,19 @@ const Header = () => {
     setMounted(true);
   }, []);
 
+  const activeLang = mounted
+    ? i18n.language?.substring(0, 2) || "en"
+    : "en";
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.dir = activeLang === "ar" ? "rtl" : "ltr";
+    document.documentElement.lang = activeLang;
+  }, [mounted, activeLang]);
+
+  const tr = (key: string, fallback: string) =>
+    mounted ? t(key, fallback) : fallback;
+
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setIsProfileOpen(false);
@@ -115,10 +128,6 @@ const Header = () => {
     setIsMobileMenuOpen(false);
   };
 
-  const activeLang = mounted
-    ? i18n.language?.substring(0, 2) || "en"
-    : "en";
-
   const isActive = (href: string) => {
     if (href === "/") {
       return pathname === "/" && activeHash !== "#services";
@@ -152,23 +161,23 @@ const Header = () => {
           href="/"
           onClick={() => handleNavClick("/")}
           className="group flex shrink-0 items-baseline gap-2 rounded-lg"
-          aria-label={`${t("header.title", "Khadamat")} — ${t(
+          aria-label={`${tr("header.title", "khadamat")} — ${tr(
             "header.home",
             "Home",
           )}`}
         >
-          <span className="font-display text-[27px] font-semibold lowercase leading-none tracking-[-0.03em] text-ink transition-colors group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
-            khadamat
+          <span className="whitespace-nowrap font-display text-[27px] font-semibold lowercase leading-none tracking-[-0.03em] text-ink transition-colors group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+            {tr("header.brand", "khadamat")}
             <span className="text-clay">.</span>
           </span>
-          <span className="hidden text-[9px] font-semibold uppercase tracking-[0.2em] text-muted sm:block dark:text-slate-400">
-            {t("header.local_services", "Services locaux")}
+          <span className="hidden whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.2em] text-muted sm:block dark:text-slate-400">
+            {tr("header.local_services", "Services locaux")}
           </span>
         </Link>
 
         <nav
-          className="hidden items-center gap-0.5 md:flex"
-          aria-label={t("header.main_navigation", "Main navigation")}
+          className="hidden items-center gap-0.5 lg:flex"
+          aria-label={tr("header.main_navigation", "Main navigation")}
         >
           {navItems.map((item) => (
             <Link
@@ -176,31 +185,31 @@ const Header = () => {
               href={item.href}
               onClick={() => handleNavClick(item.href)}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors ${
+              className={`relative shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                 isActive(item.href)
                   ? "text-ink dark:text-white"
                   : "text-muted hover:text-ink dark:text-slate-400 dark:hover:text-white"
               }`}
             >
-              {t(`header.${item.key}`, item.label)}
+              {tr(`header.${item.key}`, item.label)}
               {isActive(item.href) && (
-                <span className="absolute inset-x-3.5 -bottom-[9px] h-px bg-brand-600 dark:bg-brand-300" />
+                <span className="absolute inset-x-3 -bottom-[9px] h-px bg-brand-600 dark:bg-brand-300" />
               )}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <div className="hidden lg:block">
             <ThemeToggle />
           </div>
 
-          <div className="relative hidden items-center gap-1.5 rounded-lg px-2 text-muted md:flex dark:text-slate-400">
-            <Globe className="size-3.5" aria-hidden />
+          <div className="relative hidden shrink-0 items-center gap-1.5 rounded-lg px-2 text-muted lg:flex dark:text-slate-400">
+            <Globe className="size-3.5 shrink-0" aria-hidden />
             <select
               value={activeLang}
               onChange={(event) => handleLanguageChange(event.target.value)}
-              aria-label={t("header.language", "Language")}
+              aria-label={tr("header.language", "Language")}
               className="cursor-pointer appearance-none bg-transparent py-2 pe-4 text-xs font-semibold text-ink outline-none dark:text-white"
             >
               {languages.map((language) => (
@@ -220,21 +229,21 @@ const Header = () => {
           </div>
 
           <span
-            className="mx-1 hidden h-5 w-px bg-line md:block dark:bg-white/10"
+            className="mx-1 hidden h-5 w-px bg-line lg:block dark:bg-white/10"
             aria-hidden
           />
 
           {user ? (
-            <div className="relative" ref={profileDropdownRef}>
+            <div className="relative shrink-0" ref={profileDropdownRef}>
               <button
                 type="button"
                 onClick={() => setIsProfileOpen((open) => !open)}
-                className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-white p-1 pe-2.5 transition-colors hover:border-brand-200 dark:border-white/15 dark:bg-white/5 dark:hover:border-brand-500/50"
+                className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-white p-1 pe-2.5 transition-colors hover:border-brand-200 dark:border-white/15 dark:bg-white/5 dark:hover:border-brand-500/50"
                 aria-haspopup="menu"
                 aria-expanded={isProfileOpen}
-                aria-label={t("header.account_menu", "Account menu")}
+                aria-label={tr("header.account_menu", "Account menu")}
               >
-                <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200">
+                <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
@@ -245,11 +254,11 @@ const Header = () => {
                     <User className="size-4" aria-hidden />
                   )}
                 </span>
-                <span className="hidden max-w-28 truncate text-xs font-bold text-ink lg:block dark:text-white">
+                <span className="hidden max-w-28 truncate text-xs font-bold text-ink xl:block dark:text-white">
                   {displayName}
                 </span>
                 <ChevronDown
-                  className={`size-3.5 text-slate-400 transition-transform ${
+                  className={`size-3.5 shrink-0 text-slate-400 transition-transform ${
                     isProfileOpen ? "rotate-180" : ""
                   }`}
                   aria-hidden
@@ -273,40 +282,45 @@ const Header = () => {
                     <DropdownItem
                       href="/dashboard"
                       icon={<Search size={17} />}
-                      label={t("header.dashboard", "Dashboard")}
+                      label={tr("header.dashboard", "Dashboard")}
                       onClick={() => setIsProfileOpen(false)}
                     />
                     <DropdownItem
                       href="/dashboard/profile"
                       icon={<User size={17} />}
-                      label={t("header.profile", "My Profile")}
+                      label={tr("header.profile", "My Profile")}
                       onClick={() => setIsProfileOpen(false)}
                     />
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-danger transition-colors hover:bg-red-50 dark:hover:bg-red-500/10"
+                      className="mt-1 flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-start text-sm font-medium text-danger transition-colors hover:bg-red-50 dark:hover:bg-red-500/10"
                     >
                       <LogOut size={17} aria-hidden />
-                      {t("header.logout", "Log out")}
+                      {tr("header.logout", "Log out")}
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="hidden items-center gap-1 sm:flex">
-              <ButtonLink href="/sign-in" variant="ghost" size="sm">
-                {t("header.sign_in", "Sign in")}
+            <div className="hidden shrink-0 items-center gap-1 sm:flex">
+              <ButtonLink
+                href="/sign-in"
+                variant="ghost"
+                size="sm"
+                className="shrink-0 whitespace-nowrap"
+              >
+                {tr("header.sign_in", "Sign in")}
               </ButtonLink>
               <ButtonLink
                 href="/search"
                 size="sm"
-                className="min-h-10 px-4"
+                className="min-h-10 shrink-0 whitespace-nowrap px-4"
                 rightIcon={<ArrowRight className="size-3.5 rtl:rotate-180" />}
               >
-                {t("header.get_started", "Get started")}
+                {tr("header.get_started", "Get started")}
               </ButtonLink>
             </div>
           )}
@@ -318,11 +332,11 @@ const Header = () => {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((open) => !open)}
-            className="grid size-10 place-items-center rounded-lg border border-line bg-white text-ink transition-colors hover:border-brand-200 md:hidden dark:border-white/15 dark:bg-white/5 dark:text-white"
+            className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink transition-colors hover:border-brand-200 lg:hidden dark:border-white/15 dark:bg-white/5 dark:text-white"
             aria-label={
               isMobileMenuOpen
-                ? t("header.close_menu", "Close menu")
-                : t("header.open_menu", "Open menu")
+                ? tr("header.close_menu", "Close menu")
+                : tr("header.open_menu", "Open menu")
             }
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation"
@@ -336,17 +350,17 @@ const Header = () => {
         <>
           <button
             type="button"
-            aria-label={t("header.close_menu", "Close menu")}
-            className="fixed inset-0 top-[75px] z-40 bg-ink/35 backdrop-blur-sm md:hidden"
+            aria-label={tr("header.close_menu", "Close menu")}
+            className="fixed inset-0 top-[75px] z-40 bg-ink/35 backdrop-blur-sm lg:hidden"
             onClick={() => setIsMobileMenuOpen(false)}
           />
           <div
             id="mobile-navigation"
-            className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-75px)] overflow-y-auto border-t border-line bg-canvas p-4 shadow-paper md:hidden dark:border-white/10 dark:bg-[#14111b]"
+            className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-75px)] overflow-y-auto border-t border-line bg-canvas p-4 shadow-paper lg:hidden dark:border-white/10 dark:bg-[#14111b]"
           >
             <nav
               className="mx-auto flex max-w-7xl flex-col gap-1"
-              aria-label={t("header.mobile_navigation", "Mobile navigation")}
+              aria-label={tr("header.mobile_navigation", "Mobile navigation")}
             >
               {navItems.map((item) => (
                 <Link
@@ -354,22 +368,22 @@ const Header = () => {
                   href={item.href}
                   onClick={() => handleNavClick(item.href)}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className={`flex min-h-12 items-center rounded-lg px-3 text-base font-medium transition-colors ${
+                  className={`flex min-h-12 items-center whitespace-nowrap rounded-lg px-3 text-base font-medium transition-colors ${
                     isActive(item.href)
                       ? "bg-paper-deep text-ink dark:bg-white/10 dark:text-white"
                       : "text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                   }`}
                 >
-                  {t(`header.${item.key}`, item.label)}
+                  {tr(`header.${item.key}`, item.label)}
                 </Link>
               ))}
 
               <Link
                 href="/contact"
                 onClick={() => handleNavClick("/contact")}
-                className="flex min-h-12 items-center rounded-lg px-3 text-base font-medium text-muted transition-colors hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                className="flex min-h-12 items-center whitespace-nowrap rounded-lg px-3 text-base font-medium text-muted transition-colors hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
               >
-                {t("header.contact_us", "Contact")}
+                {tr("header.contact_us", "Contact")}
               </Link>
 
               <div className="my-3 h-px bg-line dark:bg-white/10" />
@@ -377,12 +391,12 @@ const Header = () => {
               <div className="flex items-center justify-between rounded-lg bg-paper px-3 py-2.5 dark:bg-white/5">
                 <span className="flex items-center gap-2 text-sm font-semibold text-ink dark:text-slate-200">
                   <Globe className="size-4" aria-hidden />
-                  {t("header.language", "Language")}
+                  {tr("header.language", "Language")}
                 </span>
                 <select
                   value={activeLang}
                   onChange={(event) => handleLanguageChange(event.target.value)}
-                  aria-label={t("header.language", "Language")}
+                  aria-label={tr("header.language", "Language")}
                   className="cursor-pointer rounded-lg border border-line bg-white px-2 py-1.5 text-sm font-semibold text-ink outline-none dark:border-white/15 dark:bg-slate-900 dark:text-white"
                 >
                   {languages.map((language) => (
@@ -398,23 +412,23 @@ const Header = () => {
                   <Link
                     href="/dashboard"
                     onClick={() => handleNavClick("/dashboard")}
-                    className="flex min-h-12 items-center rounded-lg px-3 text-base font-medium text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                    className="flex min-h-12 items-center whitespace-nowrap rounded-lg px-3 text-base font-medium text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                   >
-                    {t("header.dashboard", "Dashboard")}
+                    {tr("header.dashboard", "Dashboard")}
                   </Link>
                   <Link
                     href="/dashboard/profile"
                     onClick={() => handleNavClick("/dashboard/profile")}
-                    className="flex min-h-12 items-center rounded-lg px-3 text-base font-medium text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                    className="flex min-h-12 items-center whitespace-nowrap rounded-lg px-3 text-base font-medium text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                   >
-                    {t("header.profile", "Profile")}
+                    {tr("header.profile", "Profile")}
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex min-h-12 items-center rounded-lg px-3 text-start text-base font-medium text-danger hover:bg-red-50 dark:hover:bg-red-500/10"
+                    className="flex min-h-12 items-center whitespace-nowrap rounded-lg px-3 text-start text-base font-medium text-danger hover:bg-red-50 dark:hover:bg-red-500/10"
                   >
-                    {t("header.logout", "Log out")}
+                    {tr("header.logout", "Log out")}
                   </button>
                 </div>
               ) : (
@@ -424,17 +438,19 @@ const Header = () => {
                     onClick={() => handleNavClick("/sign-in")}
                     className={buttonClasses({
                       variant: "outline",
-                      className: "w-full",
+                      className: "w-full whitespace-nowrap",
                     })}
                   >
-                    {t("header.sign_in", "Sign in")}
+                    {tr("header.sign_in", "Sign in")}
                   </Link>
                   <Link
                     href="/search"
                     onClick={() => handleNavClick("/search")}
-                    className={buttonClasses({ className: "w-full" })}
+                    className={buttonClasses({
+                      className: "w-full whitespace-nowrap",
+                    })}
                   >
-                    {t("header.get_started", "Get started")}
+                    {tr("header.get_started", "Get started")}
                   </Link>
                 </div>
               )}
@@ -462,7 +478,7 @@ function DropdownItem({
       href={href}
       role="menuitem"
       onClick={onClick}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+      className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
     >
       {icon}
       <span>{label}</span>

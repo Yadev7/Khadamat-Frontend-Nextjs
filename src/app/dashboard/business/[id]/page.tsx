@@ -28,13 +28,14 @@ const MapComponent = dynamic(() => import("@/components/MapComponent"), {
 
 function buildMediaUrl(rawPath: string | undefined | null, baseEndpoint: string): string | null {
   if (!rawPath) return null;
-  if (rawPath.startsWith("http://") || rawPath.startsWith("https://")) {
-    return rawPath;
-  }
+  const s = String(rawPath).trim();
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s)) return s;
 
-  let cleanPath = rawPath.replace(/\\/g, "/");
+  let cleanPath = s.replace(/\\/g, "/");
   cleanPath = cleanPath.replace(/\/?api\/v1\/files/gi, "");
   cleanPath = cleanPath.replace(/^\/+/, "");
+  if (!cleanPath) return null;
 
   return `${baseEndpoint.replace(/\/$/, "")}/v1/files/${cleanPath}`;
 }
@@ -136,10 +137,20 @@ export default function BusinessDetailsPage() {
       business?.videoFr ||
       business?.videoEn;
 
-    return buildMediaUrl(
-      currentVideo?.url || currentVideo?.path,
-      baseEndpoint
-    );
+    const raw =
+      typeof currentVideo === "string"
+        ? currentVideo
+        : currentVideo?.url ||
+          currentVideo?.path ||
+          currentVideo?.filePath ||
+          currentVideo?.filename ||
+          currentVideo?.name ||
+          (typeof currentVideo?.file === "string"
+            ? currentVideo.file
+            : currentVideo?.file?.path || currentVideo?.file?.url) ||
+          null;
+
+    return buildMediaUrl(raw, baseEndpoint);
   }, [business, langSuffix, baseEndpoint]);
 
   const mapCenter: [number, number] = [
@@ -289,24 +300,24 @@ export default function BusinessDetailsPage() {
               )}
 
               {/* Video */}
-              {videoUrl && (
-                <section
-                  aria-label="Business video"
-                  className="bg-gray-50/80 p-4 sm:p-5 rounded-3xl border border-gray-100 space-y-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-indigo-100 text-indigo-600 rounded-2xl shrink-0">
-                      <VideoIcon size={20} />
-                    </div>
-                    <div>
-                      <h2 className="font-bold text-sm sm:text-base text-gray-900">
-                        Video Presentation
-                      </h2>
-                      <p className="text-xs text-gray-500">
-                        Watch full overview
-                      </p>
-                    </div>
+              <section
+                aria-label="Business video"
+                className="bg-gray-50/80 p-4 sm:p-5 rounded-3xl border border-gray-100 space-y-3"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-indigo-100 text-indigo-600 rounded-2xl shrink-0">
+                    <VideoIcon size={20} />
                   </div>
+                  <div>
+                    <h2 className="font-bold text-sm sm:text-base text-gray-900">
+                      {t("details_ads.video") || "Video Introduction (optional)"}
+                    </h2>
+                    <p className="text-xs text-gray-500">
+                      {t("details_ads.video_hint") || "Watch full overview"}
+                    </p>
+                  </div>
+                </div>
+                {videoUrl ? (
                   <div className="w-full aspect-video rounded-2xl overflow-hidden bg-black">
                     <video
                       key={videoUrl}
@@ -315,12 +326,16 @@ export default function BusinessDetailsPage() {
                       poster={img}
                       className="w-full h-full object-contain"
                     >
-                      <source src={videoUrl} type="video/mp4" />
+                      <source src={videoUrl} />
                       Your browser does not support the video tag.
                     </video>
                   </div>
-                </section>
-              )}
+                ) : (
+                  <p className="text-xs text-gray-500">
+                    {t("details_ads.no_video") || "No video introduction"}
+                  </p>
+                )}
+              </section>
 
               {/* Contact Provider */}
               <section
