@@ -44,17 +44,24 @@ export default function ProfilePage() {
     setMessage(null);
 
     try {
-      await updateMe(formData);
-      
+      await updateMe({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+      });
+
       if (refreshUser) await refreshUser();
-      
+
       setMessage({ type: 'success', text: t("dashboard.profile.successUpdate") });
       setIsEditing(false);
     } catch (err: any) {
-      setMessage({ 
-        type: 'error', 
-        text: err.response?.data?.message || t("dashboard.profile.errorUpdate") 
-      });
+      const apiMessage = err?.response?.data?.message;
+      const text =
+        typeof apiMessage === 'string'
+          ? apiMessage
+          : Array.isArray(apiMessage)
+            ? apiMessage.join(', ')
+            : t("dashboard.profile.errorUpdate");
+      setMessage({ type: 'error', text });
     } finally {
       setIsSaving(false);
     }
@@ -104,7 +111,14 @@ export default function ProfilePage() {
                 <>
                   <button 
                     type="button"
-                    onClick={() => setIsEditing(false)}
+                    onClick={() => {
+                      setIsEditing(false);
+                      setFormData({
+                        firstName: user?.firstName || "",
+                        lastName: user?.lastName || "",
+                      });
+                      setMessage(null);
+                    }}
                     className="px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-50 rounded-xl transition-all"
                   >
                     {t("dashboard.profile.cancel")}
