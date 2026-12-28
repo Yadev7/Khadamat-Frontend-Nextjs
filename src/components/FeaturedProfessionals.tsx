@@ -30,7 +30,7 @@ const resolveImage = (raw?: string | null) => {
   if (!clean) return "";
 
   const endpoint = (
-    process.env.NEXT_PUBLIC_API_ENDPOINT || "http://127.0.0.1:3001/api"
+    process.env.NEXT_PUBLIC_API_ENDPOINT || "http://localhost:3001/api"
   )
     .replace(/\/$/, "")
     .replace(/\/v1$/, "");

@@ -131,7 +131,7 @@ const Header = () => {
 
   const photoPath = user?.photo?.path;
   const apiBase = (
-    process.env.NEXT_PUBLIC_API_ENDPOINT || "http://127.0.0.1:3001"
+    process.env.NEXT_PUBLIC_API_ENDPOINT || "http://localhost:3001"
   ).replace(/\/api\/?$/, "");
   const avatarUrl =
     typeof user?.picture === "string" && user.picture

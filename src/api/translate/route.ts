@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     }
 
     // Connect to local LLM server (e.g., LM Studio / Ollama OpenAI-compatible server)
-    const response = await fetch('http://127.0.0.1:1234/v1/chat/completions', {
+    const response = await fetch('http://localhost:1234/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -79,7 +79,7 @@ Service Description: "${descr || ''}"`,
   } catch (error: any) {
     console.error('Translation route error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to connect to local AI server on http://127.0.0.1:1234' },
+      { error: error?.message || 'Failed to connect to local AI server on http://localhost:1234' },
       { status: 500 }
     );
   }

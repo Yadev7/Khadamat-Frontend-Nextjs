@@ -84,7 +84,7 @@ export default function BecomeTaskerPage() {
   const uploadAudioBlob = async (blob: Blob) => {
     try {
       setIsUploadingAudio(true);
-      const baseEndpoint = (process.env.NEXT_PUBLIC_API_ENDPOINT || "http://127.0.0.1:3001/api")
+      const baseEndpoint = (process.env.NEXT_PUBLIC_API_ENDPOINT || "http://localhost:3001/api")
         .replace(/\/$/, "")
         .replace(/\/v1$/, "");
       const uploadFormData = new FormData();

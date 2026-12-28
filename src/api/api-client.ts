@@ -2,7 +2,7 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 
 const api = axios.create({
-  baseURL: (process.env.NEXT_PUBLIC_API_ENDPOINT || 'http://127.0.0.1:3001/api').replace(/\/$/, ''),
+  baseURL: (process.env.NEXT_PUBLIC_API_ENDPOINT || 'http://localhost:3001/api').replace(/\/$/, ''),
 });
 
 // Automatically attach the Bearer token to requests if available.

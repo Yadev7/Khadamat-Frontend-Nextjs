@@ -49,7 +49,7 @@ export default function PasswordChangePage() {
     setLoading(true);
 
     try {
-      const apiBase = (process.env.NEXT_PUBLIC_API_ENDPOINT || 'http://127.0.0.1:3001/api').replace(/\/$/, '');
+      const apiBase = (process.env.NEXT_PUBLIC_API_ENDPOINT || 'http://localhost:3001/api').replace(/\/$/, '');
       const response = await fetch(`${apiBase}/v1/auth/reset/password`, {
         method: 'POST',
         headers: {
