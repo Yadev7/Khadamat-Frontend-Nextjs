@@ -39,10 +39,13 @@ function getApiBaseEndpoint(): string {
 
 function resolveFileUrl(baseEndpoint: string, rawPath?: string | null): string | null {
   if (!rawPath) return null;
-  if (rawPath.startsWith("http")) return rawPath;
-  const normalized = rawPath.replace(/\\/g, "/");
+  const s = String(rawPath).trim();
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s)) return s;
+  const normalized = s.replace(/\\/g, "/");
   const withoutApiPrefix = normalized.replace(/\/?api\/v1\/files/gi, "");
   const cleanFile = withoutApiPrefix.replace(/^\/+/, "");
+  if (!cleanFile) return null;
   return `${baseEndpoint}/v1/files/${cleanFile}`;
 }
 
@@ -50,7 +53,18 @@ export default function PublicBusinessDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
   const { t, i18n } = useTranslation();
-  const isRtl = i18n.language === "ar";
+
+  // Locale normalization: handles "fr-MA", "ar-MA", "en_US", empty values, etc.
+  const baseLang = useMemo(() => {
+    const raw = (i18n.language || "fr").split(/[-_]/)[0]?.toLowerCase();
+    return raw || "fr";
+  }, [i18n.language]);
+
+  const langSuffix = useMemo(
+    () => baseLang.charAt(0).toUpperCase() + baseLang.slice(1),
+    [baseLang]
+  );
+  const isRtl = baseLang === "ar";
   const baseEndpoint = useMemo(() => getApiBaseEndpoint(), []);
 
   const [business, setBusiness] = useState<any | null>(null);
@@ -86,6 +100,11 @@ export default function PublicBusinessDetailsPage() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
+  // Upload race-condition guards
+  const uploadSeqRef = useRef(0);
+  const uploadAbortRef = useRef<AbortController | null>(null);
+  const unmountedRef = useRef(false);
+
   useEffect(() => {
     previewUrlRef.current = audioPreviewUrl;
   }, [audioPreviewUrl]);
@@ -103,13 +122,32 @@ export default function PublicBusinessDetailsPage() {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore already-stopped recorder errors
+      }
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((tr) => tr.stop());
       streamRef.current = null;
     }
   }, []);
 
+  const cancelInFlightUpload = useCallback(() => {
+    uploadSeqRef.current += 1;
+    if (uploadAbortRef.current) {
+      uploadAbortRef.current.abort();
+      uploadAbortRef.current = null;
+    }
+    if (!unmountedRef.current) {
+      setIsUploadingAudio(false);
+    }
+  }, []);
+
   const removeAudio = useCallback(() => {
+    cancelInFlightUpload();
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
     }
@@ -117,18 +155,27 @@ export default function PublicBusinessDetailsPage() {
     setAudioBlob(null);
     setAudioFilePath(null);
     setRecordingTime(0);
-  }, []);
+  }, [cancelInFlightUpload]);
 
   useEffect(() => {
+    unmountedRef.current = false;
     return () => {
+      unmountedRef.current = true;
       cleanupRecording();
+      cancelInFlightUpload();
       if (previewUrlRef.current) {
         URL.revokeObjectURL(previewUrlRef.current);
       }
     };
-  }, [cleanupRecording]);
+  }, [cleanupRecording, cancelInFlightUpload]);
 
   const uploadAudioBlob = async (blob: Blob) => {
+    cancelInFlightUpload();
+
+    const requestId = ++uploadSeqRef.current;
+    const controller = new AbortController();
+    uploadAbortRef.current = controller;
+
     try {
       setIsUploadingAudio(true);
       const formData = new FormData();
@@ -151,7 +198,13 @@ export default function PublicBusinessDetailsPage() {
 
       const res = await axios.post(`${baseEndpoint}/v1/files/upload`, formData, {
         headers,
+        signal: controller.signal,
       });
+
+      // Ignore stale or superseded upload responses
+      if (unmountedRef.current || requestId !== uploadSeqRef.current) {
+        return;
+      }
 
       const fileObj =
         (res.data as any)?.file || (res.data as any)?.data?.file || res.data;
@@ -160,12 +213,18 @@ export default function PublicBusinessDetailsPage() {
       if (path) {
         setAudioFilePath(path);
       } else if (fileObj?.id) {
-        setAudioFilePath(fileObj.id);
+        setAudioFilePath(String(fileObj.id));
       } else {
         console.warn("Upload response without path:", res.data);
         setAudioFilePath(null);
       }
     } catch (err: any) {
+      if (axios.isCancel(err) || err?.name === "CanceledError") {
+        return;
+      }
+      if (unmountedRef.current || requestId !== uploadSeqRef.current) {
+        return;
+      }
       console.error("❌ Upload audio error:", err);
       Swal.fire(
         t("details_ads.message_error") || "Upload failed",
@@ -174,7 +233,10 @@ export default function PublicBusinessDetailsPage() {
       );
       setAudioFilePath(null);
     } finally {
-      setIsUploadingAudio(false);
+      if (!unmountedRef.current && requestId === uploadSeqRef.current) {
+        uploadAbortRef.current = null;
+        setIsUploadingAudio(false);
+      }
     }
   };
 
@@ -201,6 +263,7 @@ export default function PublicBusinessDetailsPage() {
 
       mr.onstop = async () => {
         cleanupRecording();
+        if (unmountedRef.current) return;
         setIsRecording(false);
         const blob = new Blob(chunksRef.current, {
           type: mr.mimeType || "audio/webm",
@@ -219,6 +282,8 @@ export default function PublicBusinessDetailsPage() {
         1000
       );
     } catch (err: any) {
+      cleanupRecording();
+      setIsRecording(false);
       console.error("Mic permission error:", err);
       Swal.fire(
         "Microphone access denied",
@@ -261,9 +326,8 @@ export default function PublicBusinessDetailsPage() {
     };
   }, [id, baseEndpoint]);
 
-  const langSuffix =
-    i18n.language.charAt(0).toUpperCase() + i18n.language.slice(1);
-  const title = business?.[`name${langSuffix}`] || business?.nameFr || "Business";
+  const title =
+    business?.[`name${langSuffix}`] || business?.nameFr || "Business";
   const desc =
     business?.[`descr${langSuffix}`] || business?.descrFr || "No description";
   const serviceName =
@@ -272,17 +336,22 @@ export default function PublicBusinessDetailsPage() {
     business?.service?.[`name${langSuffix}`] ||
     business?.service?.nameFr ||
     "Service";
-  const phoneNumber =
+
+  const phoneNumber = String(
     business?.contact?.phoneCell ||
-    business?.contact?.phoneGround ||
-    business?.tel ||
-    "";
-  const cleanWhatsAppPhone = String(phoneNumber).replace(/\D/g, "");
+      business?.contact?.phoneGround ||
+      business?.tel ||
+      ""
+  ).trim();
+  const cleanTelPhone = phoneNumber.replace(/[^+\d]/g, "");
+  const cleanWhatsAppPhone = phoneNumber.replace(/\D/g, "");
+
   const whatsAppHref = cleanWhatsAppPhone
     ? `https://wa.me/${cleanWhatsAppPhone}?text=${encodeURIComponent(
-        `${t("details_ads.whatsapp_default_msg")}`,
+        `${t("details_ads.whatsapp_default_msg")}`
       )}`
     : null;
+
   const cityLabel =
     business?.localisation?.city ||
     business?.localisation?.ville ||
@@ -297,29 +366,45 @@ export default function PublicBusinessDetailsPage() {
     : fallbackImg;
 
   const currentAudio =
-    i18n.language === "ar"
+    baseLang === "ar"
       ? business?.audioAr
-      : i18n.language === "fr"
+      : baseLang === "fr"
         ? business?.audioFr
         : business?.audioEn;
 
-  const audioUrl = resolveFileUrl(baseEndpoint, currentAudio?.path || currentAudio?.url);
+  const audioUrl = resolveFileUrl(
+    baseEndpoint,
+    currentAudio?.path || currentAudio?.url
+  );
 
-  // const videoRaw =
-  //   business?.video?.url || business?.video?.path || business?.videoUrl || null;
-
-    const currentVideo =
-    i18n.language === "ar"
+  const currentVideo =
+    baseLang === "ar"
       ? business?.videoAr
-      : i18n.language === "fr"
+      : baseLang === "fr"
         ? business?.videoFr
         : business?.videoEn;
-  const videoUrl = resolveFileUrl(baseEndpoint, currentVideo?.path || currentVideo?.url);
+
+  const videoUrl = resolveFileUrl(
+    baseEndpoint,
+    currentVideo?.path || currentVideo?.url
+  );
 
   const mapCenter: [number, number] = [
     business?.localisation?.latitude || 33.57,
     business?.localisation?.longitude || -7.58,
   ];
+
+  const handleCallClick = () => {
+    if (!cleanTelPhone) {
+      Swal.fire(
+        t("details_ads.no_phone") || "Phone number unavailable",
+        "",
+        "info"
+      );
+      return;
+    }
+    window.location.href = `tel:${cleanTelPhone}`;
+  };
 
   const handleSendMessage = async () => {
     const hasText =
@@ -350,12 +435,11 @@ export default function PublicBusinessDetailsPage() {
 
     setSending(true);
     try {
+      const digitsOnlyPhone = senderPhone.replace(/\D/g, "");
       const payload: Record<string, any> = {
         business: { id: business?.id },
         emailContact: senderEmail.trim() || null,
-        phoneContact: senderPhone.trim()
-          ? Number(senderPhone.replace(/\D/g, ""))
-          : null,
+        phoneContact: digitsOnlyPhone ? Number(digitsOnlyPhone) : null,
         audio: audioFilePath || null,
         titleAr: titleAr.trim() || null,
         titleFr: titleFr.trim() || null,
@@ -511,7 +595,7 @@ export default function PublicBusinessDetailsPage() {
     <div className="min-h-screen bg-[#f8f9fa] pb-16" dir={isRtl ? "rtl" : "ltr"}>
       {/* Top Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <button
             type="button"
             onClick={() => router.back()}
@@ -527,176 +611,187 @@ export default function PublicBusinessDetailsPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
-        {/* SECTION 1: Title, Description, Image */}
-        <section className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-700">
-                <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/60">
-                  {serviceName}
-                </span>
-                {cityLabel && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-gray-100 text-gray-700">
-                    <MapPin size={13} className="text-gray-500" />
-                    {cityLabel}
+      {/* Main Content (Left) + Reserved Ads Rail (Right) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <main className="lg:col-span-9 space-y-8">
+          {/* SECTION 1: Title, Description, Image, Audio & Video */}
+          <section className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-xs space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-700">
+                  <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/60">
+                    {serviceName}
                   </span>
+                  {cityLabel && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-gray-100 text-gray-700">
+                      <MapPin size={13} className="text-gray-500" />
+                      {cityLabel}
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+                  {title}
+                </h1>
+
+                <p className="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
+                  {desc}
+                </p>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="h-64 sm:h-76 w-full rounded-xl overflow-hidden bg-gray-100 border border-gray-200/70">
+                  <img
+                    src={mainImg}
+                    alt={title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Audio & Video */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-6 border-t border-gray-100">
+              {/* Audio */}
+              <div className="bg-gray-50/70 rounded-xl border border-gray-200/80 p-4 space-y-3">
+                <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
+                  <Volume2 size={17} className="text-emerald-600" />
+                  <span>{t("details_ads.audio") || "Audio"}</span>
+                </h2>
+
+                {audioUrl ? (
+                  <audio
+                    controls
+                    preload="metadata"
+                    key={audioUrl}
+                    src={audioUrl}
+                    className="w-full h-11 accent-emerald-600"
+                  />
+                ) : (
+                  <p className="text-xs text-gray-500">
+                    {t("details_ads.no_audio") || "No audio available."}
+                  </p>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                {title}
-              </h1>
-
-              <p className="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
-                {desc}
-              </p>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="h-64 sm:h-76 w-full rounded-xl overflow-hidden bg-gray-100 border border-gray-200/70">
-                <img
-                  src={mainImg}
-                  alt={title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 2: Left (Map, Audio, Video) | Right (Contact) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Map, Audio, Video */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Map */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
+              {/* Video */}
+              <div className="bg-gray-50/70 rounded-xl border border-gray-200/80 p-4 space-y-3">
                 <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
-                  <MapPin size={17} className="text-emerald-600" />
-                  <span>{t("details_ads.location") || "Map"}</span>
+                  <Video size={17} className="text-emerald-600" />
+                  <span>{t("details_ads.video") || "Video"}</span>
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setIsMapModalOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
-                >
-                  <span>Expand</span>
-                  <ExternalLink size={13} />
-                </button>
-              </div>
 
-              <div
-                onClick={() => setIsMapModalOpen(true)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && setIsMapModalOpen(true)}
-                className="relative h-64 sm:h-72 rounded-xl overflow-hidden border border-gray-200 cursor-pointer bg-gray-100"
-              >
-                <div className="w-full h-full pointer-events-none">
-                  <MapComponent center={mapCenter} />
-                </div>
+                {videoUrl ? (
+                  <div className="rounded-xl overflow-hidden bg-black border border-gray-200">
+                    <video
+                      controls
+                      preload="metadata"
+                      key={videoUrl}
+                      src={videoUrl}
+                      className="w-full max-h-96 object-contain"
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-500">
+                    {t("details_ads.no_video") || "No video available."}
+                  </p>
+                )}
               </div>
             </div>
+          </section>
 
-            {/* Audio */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
-              <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
-                <Volume2 size={17} className="text-emerald-600" />
-                <span>{t("details_ads.audio") || "Audio"}</span>
-              </h2>
-
-              {audioUrl ? (
-                <audio
-                  controls
-                  preload="metadata"
-                  key={audioUrl}
-                  className="w-full h-11 accent-emerald-600"
-                >
-                  <source src={audioUrl} type="audio/mpeg" />
-                  <source src={audioUrl} type="audio/mp3" />
-                </audio>
-              ) : (
-                <p className="text-xs text-gray-500">
-                  {t("details_ads.no_audio") || "No audio available."}
-                </p>
-              )}
-            </div>
-
-            {/* Video */}
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
-              <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
-                <Video size={17} className="text-emerald-600" />
-                <span>{t("details_ads.video") || "Video"}</span>
-              </h2>
-
-              {videoUrl ? (
-                <div className="rounded-xl overflow-hidden bg-black border border-gray-200">
-                  <video
-                    controls
-                    preload="metadata"
-                    key={videoUrl}
-                    className="w-full max-h-96 object-contain"
+          {/* SECTION 2: Left (Map) | Right (Contact) */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 space-y-6">
+              <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-gray-900 inline-flex items-center gap-2">
+                    <MapPin size={17} className="text-emerald-600" />
+                    <span>{t("details_ads.location") || "Map"}</span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setIsMapModalOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
                   >
-                    <source src={videoUrl} />
-                  </video>
+                    <span>Expand</span>
+                    <ExternalLink size={13} />
+                  </button>
                 </div>
-              ) : (
-                <p className="text-xs text-gray-500">
-                  {t("details_ads.no_video") || "No video available."}
-                </p>
-              )}
+
+                <div
+                  onClick={() => setIsMapModalOpen(true)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === "Enter" && setIsMapModalOpen(true)}
+                  className="relative h-64 sm:h-72 rounded-xl overflow-hidden border border-gray-200 cursor-pointer bg-gray-100"
+                >
+                  <div className="w-full h-full pointer-events-none">
+                    <MapComponent center={mapCenter} />
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <aside className="lg:col-span-4 lg:sticky lg:top-20">
+              <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-gray-900">
+                    {t("details_ads.contact_provider") || "Contact"}
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">{title}</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleCallClick}
+                    disabled={!cleanTelPhone}
+                    className="w-full py-3 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+                  >
+                    {t("details_ads.call")}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsWhatsAppModalOpen(true)}
+                    className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:brightness-95 text-white text-sm font-bold transition-all"
+                  >
+                    {t("details_ads.whatsapp")}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(true)}
+                    className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors"
+                  >
+                    {t("details_ads.message")}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsRecordModalOpen(true)}
+                    className="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Mic size={17} className="text-emerald-600" />
+                    <span>{t("details_ads.record_audio")}</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </section>
+        </main>
+
+        {/* Right: Reserved Ads Slot */}
+        <aside
+          aria-label="Sponsored"
+          className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20 space-y-4"
+        >
+          <div className="min-h-[420px] rounded-2xl border border-dashed border-gray-300/80 bg-white/50 p-4 flex items-center justify-center text-xs text-gray-400">
+            {/* Ad slot */}
           </div>
-
-          {/* Right Column: Contact */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-20">
-            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-4">
-              <div>
-                <h2 className="text-base font-bold text-gray-900">
-                  {t("details_ads.contact_provider") || "Contact"}
-                </h2>
-                <p className="text-xs text-gray-500 mt-0.5">{title}</p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => (window.location.href = `tel:${phoneNumber}`)}
-                  className="w-full py-3 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold transition-colors"
-                >
-                  {t("details_ads.call")}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsWhatsAppModalOpen(true)}
-                  className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:brightness-95 text-white text-sm font-bold transition-all"
-                >
-                  {t("details_ads.whatsapp")}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(true)}
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors"
-                >
-                  {t("details_ads.message")}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsRecordModalOpen(true)}
-                  className="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
-                >
-                  <Mic size={17} className="text-emerald-600" />
-                  <span>{t("details_ads.record_audio")}</span>
-                </button>
-              </div>
-            </div>
-          </aside>
-        </section>
-      </main>
+        </aside>
+      </div>
 
       {/* MAP MODAL */}
       {isMapModalOpen && (
@@ -772,6 +867,8 @@ export default function PublicBusinessDetailsPage() {
               <button
                 type="button"
                 onClick={() => {
+                  cleanupRecording();
+                  setIsRecording(false);
                   removeAudio();
                   setIsRecordModalOpen(false);
                 }}
@@ -820,6 +917,8 @@ export default function PublicBusinessDetailsPage() {
               <button
                 type="button"
                 onClick={() => {
+                  cleanupRecording();
+                  setIsRecording(false);
                   removeAudio();
                   setIsModalOpen(false);
                 }}
@@ -837,7 +936,9 @@ export default function PublicBusinessDetailsPage() {
                     type="email"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    placeholder={t("details_ads.your_email") || "Your email (optional)"}
+                    placeholder={
+                      t("details_ads.your_email") || "Your email (optional)"
+                    }
                     className="w-full py-2.5 bg-transparent outline-none text-sm"
                   />
                 </div>
@@ -847,7 +948,9 @@ export default function PublicBusinessDetailsPage() {
                     type="tel"
                     value={senderPhone}
                     onChange={(e) => setSenderPhone(e.target.value)}
-                    placeholder={t("details_ads.your_phone") || "Your phone (optional)"}
+                    placeholder={
+                      t("details_ads.your_phone") || "Your phone (optional)"
+                    }
                     className="w-full py-2.5 bg-transparent outline-none text-sm"
                   />
                 </div>
@@ -871,7 +974,7 @@ export default function PublicBusinessDetailsPage() {
                       value={titleAr}
                       onChange={(e) => setTitleAr(e.target.value)}
                       placeholder="العنوان بالعربية"
-                      className="w-full p-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-600 text-sm bg-gray-50 focus:bg-white"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 outline-none text-sm focus:border-emerald-600"
                     />
                   </div>
                   <div className="space-y-1">
@@ -882,71 +985,85 @@ export default function PublicBusinessDetailsPage() {
                       value={titleFr}
                       onChange={(e) => setTitleFr(e.target.value)}
                       placeholder="Titre en français"
-                      className="w-full p-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-600 text-sm bg-gray-50 focus:bg-white"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 outline-none text-sm focus:border-emerald-600"
                     />
                   </div>
                 </div>
 
-                <p className="text-xs font-bold tracking-wider text-emerald-700 uppercase pt-1">
-                  Messages — textAr / textFr / textEn
-                </p>
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-gray-600">
+                      {t("details_ads.textAr") || "Message (AR)"}
+                    </label>
+                    <textarea
+                      dir="rtl"
+                      rows={2}
+                      value={textAr}
+                      onChange={(e) => setTextAr(e.target.value)}
+                      placeholder="اكتب رسالتك بالعربية..."
+                      className="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 outline-none text-sm focus:border-emerald-600"
+                    />
+                  </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-600">
-                    {t("details_ads.textAr")}
-                  </label>
-                  <textarea
-                    dir="rtl"
-                    rows={3}
-                    value={textAr}
-                    onChange={(e) => setTextAr(e.target.value)}
-                    placeholder="اكتب رسالتك بالعربية..."
-                    className="w-full p-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-600 text-sm bg-gray-50 focus:bg-white resize-none"
-                  />
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-gray-600">
+                      {t("details_ads.textFr") || "Message (FR)"}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={textFr}
+                      onChange={(e) => setTextFr(e.target.value)}
+                      placeholder="Votre message en français..."
+                      className="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 outline-none text-sm focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-gray-600">
+                      {t("details_ads.textEn") || "Message (EN)"}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={textEn}
+                      onChange={(e) => setTextEn(e.target.value)}
+                      placeholder="Your message in English..."
+                      className="w-full px-3.5 py-2.5 bg-gray-50 rounded-xl border border-gray-200 outline-none text-sm focus:border-emerald-600"
+                    />
+                  </div>
                 </div>
+              </div>
+            </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-600">
-                    {t("details_ads.textFr")}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={textFr}
-                    onChange={(e) => setTextFr(e.target.value)}
-                    placeholder="Votre message en français..."
-                    className="w-full p-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-600 text-sm bg-gray-50 focus:bg-white resize-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-600">
-                    {t("details_ads.textEn")}
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={textEn}
-                    onChange={(e) => setTextEn(e.target.value)}
-                    placeholder="Your message in English..."
-                    className="w-full p-3 rounded-xl border border-gray-200 outline-none focus:border-emerald-600 text-sm bg-gray-50 focus:bg-white resize-none"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleSendMessage}
-                  disabled={sending || isUploadingAudio}
-                  className="w-full flex items-center justify-center gap-2 bg-emerald-600 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-                >
-                  {sending ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <Send size={18} />
-                  )}
+            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/70 flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  cleanupRecording();
+                  setIsRecording(false);
+                  removeAudio();
+                  setIsModalOpen(false);
+                }}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                {t("details_ads.cancel") || "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={handleSendMessage}
+                disabled={sending || isUploadingAudio}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              >
+                {sending ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Send size={16} />
+                )}
+                <span>
                   {sending
                     ? t("details_ads.sending") || "Sending..."
-                    : t("details_ads.send_message") || "Send Inquiry"}
-                </button>
-              </div>
+                    : t("details_ads.send_message") || "Send"}
+                </span>
+              </button>
             </div>
           </div>
         </div>
