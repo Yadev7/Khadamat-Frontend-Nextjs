@@ -120,6 +120,30 @@ export function Step5Recap() {
                             {data.descrAr || t("dashboard.business.step5.noDescriptionAr")}
                         </p>
                     </div>
+                    <div className="md:col-span-2">
+                        <span className="font-bold text-slate-400 text-xs block dark:text-gray-500">
+                            {t("dashboard.business.step5.shortDescriptionEn")}
+                        </span>
+                        <p className="text-slate-600 text-xs bg-slate-50 p-3 rounded-xl mt-1 border border-slate-100 whitespace-pre-wrap dark:text-gray-300 dark:bg-gray-800 dark:border-gray-700">
+                            {data.shortDescEn || t("dashboard.business.step5.noDescription")}
+                        </p>
+                    </div>
+                    <div className="md:col-span-2">
+                        <span className="font-bold text-slate-400 text-xs block dark:text-gray-500">
+                            {t("dashboard.business.step5.shortDescriptionFr")}
+                        </span>
+                        <p className="text-slate-600 text-xs bg-slate-50 p-3 rounded-xl mt-1 border border-slate-100 whitespace-pre-wrap dark:text-gray-300 dark:bg-gray-800 dark:border-gray-700">
+                            {data.shortDescFr || t("dashboard.business.step5.noDescription")}
+                        </p>
+                    </div>
+                    <div className="md:col-span-2 text-right" dir="rtl">
+                        <span className="font-bold text-slate-400 text-xs block mr-1 dark:text-gray-500">
+                            {t("dashboard.business.step5.shortDescriptionAr")}
+                        </span>
+                        <p className="text-slate-600 text-xs bg-slate-50 p-3 rounded-xl mt-1 border border-slate-100 text-right whitespace-pre-wrap dark:text-gray-300 dark:bg-gray-800 dark:border-gray-700">
+                            {data.shortDescAr || t("dashboard.business.step5.noDescriptionAr")}
+                        </p>
+                    </div>
                     <div>
                         <span className="font-bold text-slate-400 text-xs block flex items-center gap-1 dark:text-gray-500">
                             <Globe size={12} /> {t("dashboard.business.step5.website")}

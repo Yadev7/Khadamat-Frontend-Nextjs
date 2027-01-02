@@ -83,6 +83,9 @@ export default function AddBusinessPage() {
                 descrFr: data.descrFr,
                 descrAr: data.descrAr,
                 descrEn: data.descrEn,
+                shortDescFr: data.shortDescFr || "",
+                shortDescAr: data.shortDescAr || "",
+                shortDescEn: data.shortDescEn || "",
                 businessUrlSite: data.siteUrl || data.businessUrlSite || "",
                 socialMedia: data.socialMedia || "",
 

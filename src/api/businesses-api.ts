@@ -182,6 +182,9 @@ export interface CreateBusinessData {
   descrFr?: string;
   descrAr?: string;
   descrEn?: string;
+  shortDescFr?: string;
+  shortDescAr?: string;
+  shortDescEn?: string;
   socialMedia?: string;
   businessUrlSite?: string;
   owner: { id: string };

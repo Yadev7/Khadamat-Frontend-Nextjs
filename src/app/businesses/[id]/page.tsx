@@ -23,6 +23,7 @@ import {
 import dynamic from "next/dynamic";
 import { useTranslation } from "react-i18next";
 import Swal from "sweetalert2";
+import RatingReportForm from "@/components/RatingReportForm";
 
 const MapComponent = dynamic(() => import("@/components/MapComponent"), {
   ssr: false,
@@ -75,6 +76,7 @@ export default function PublicBusinessDetailsPage() {
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
+  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
 
   // Inquiry multilingual fields -> mapped directly to DB columns
   const [titleAr, setTitleAr] = useState("");
@@ -735,11 +737,23 @@ export default function PublicBusinessDetailsPage() {
 
             <aside className="lg:col-span-4 lg:sticky lg:top-20">
               <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs space-y-4">
-                <div>
-                  <h2 className="text-base font-bold text-gray-900">
-                    {t("details_ads.contact_provider") || "Contact"}
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-0.5">{title}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-gray-900">
+                      {t("details_ads.contact_provider") || "Contact"}
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-0.5">{title}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsRatingModalOpen(true);
+                    }}
+                    className="bg-amber-50 hover:bg-amber-100 text-amber-700 py-1.5 px-2.5 rounded-xl font-bold text-[10px] transition-colors flex items-center gap-1 shrink-0"
+                  >
+                    <span>⭐ Rate</span>
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
@@ -1064,6 +1078,35 @@ export default function PublicBusinessDetailsPage() {
                     : t("details_ads.send_message") || "Send"}
                 </span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* RATING MODAL */}
+      {isRatingModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/45 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/70 shrink-0">
+              <h3 className="font-bold text-base text-gray-900">
+                {t("rating_report.title")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsRatingModalOpen(false)}
+                className="p-1.5 hover:bg-white rounded-lg text-gray-600"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto">
+              <p className="text-gray-500 text-center mb-6">
+                {t("rating_report.subtitle")}
+              </p>
+              <RatingReportForm
+                businessId={String(id ?? "")}
+                onSubmitted={() => setIsRatingModalOpen(false)}
+              />
             </div>
           </div>
         </div>

@@ -46,6 +46,7 @@ export default function BusinessesPage() {
       managementType: "ownerId",
       nameEn: "", nameFr: "", nameAr: "",
       descrEn: "", descrFr: "", descrAr: "",
+      shortDescEn: "", shortDescFr: "", shortDescAr: "",
       serviceId: "", ownerId: "",
     }
   });
@@ -75,7 +76,10 @@ export default function BusinessesPage() {
       (b.nameAr && b.nameAr.toLowerCase().includes(q)) ||
       (b.descrEn && b.descrEn.toLowerCase().includes(q)) ||
       (b.descrFr && b.descrFr.toLowerCase().includes(q)) ||
-      (b.descrAr && b.descrAr.toLowerCase().includes(q))
+      (b.descrAr && b.descrAr.toLowerCase().includes(q)) ||
+      (b.shortDescEn && b.shortDescEn.toLowerCase().includes(q)) ||
+      (b.shortDescFr && b.shortDescFr.toLowerCase().includes(q)) ||
+      (b.shortDescAr && b.shortDescAr.toLowerCase().includes(q))
     );
   }, [businesses, searchQuery]);
 
@@ -158,6 +162,9 @@ export default function BusinessesPage() {
         descrFr: data.descrFr || "",
         descrAr: data.descrAr || "",
         descrEn: data.descrEn || "",
+        shortDescFr: data.shortDescFr || "",
+        shortDescAr: data.shortDescAr || "",
+        shortDescEn: data.shortDescEn || "",
         businessUrlSite: data.siteUrl || "",
         socialMedia: data.socialMedia || "",
         service: data.serviceId ? { id: data.serviceId } : null,
@@ -220,6 +227,12 @@ export default function BusinessesPage() {
           <textarea id="swal-descrFr" class="swal2-textarea" style="margin:0;height:80px" placeholder="Description en Français">${business.descrFr || ''}</textarea>
           <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">Description (AR)</label>
           <textarea id="swal-descrAr" class="swal2-textarea" style="margin:0;height:80px;direction:rtl" placeholder="الوصف بالعربية">${business.descrAr || ''}</textarea>
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-top:6px">Short Description (EN)</label>
+          <input id="swal-shortDescEn" class="swal2-input" style="margin:0" maxlength="160" placeholder="Short summary shown on business cards" value="${business.shortDescEn || ''}">
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">Description courte (FR)</label>
+          <input id="swal-shortDescFr" class="swal2-input" style="margin:0" maxlength="160" placeholder="Résumé court affiché sur les cartes" value="${business.shortDescFr || ''}">
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em">وصف مختصر (AR)</label>
+          <input id="swal-shortDescAr" class="swal2-input" style="margin:0;direction:rtl" maxlength="160" placeholder="ملخص قصير يظهر على بطاقة النشاط" value="${business.shortDescAr || ''}">
           <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-top:6px">Website URL</label>
           <input id="swal-url" class="swal2-input" style="margin:0" placeholder="https://..." value="${business.businessUrlSite || ''}">
           <label style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-top:6px">Image (Flyer)</label>
@@ -250,6 +263,9 @@ export default function BusinessesPage() {
           descrEn: (document.getElementById('swal-descrEn') as HTMLTextAreaElement)?.value,
           descrFr: (document.getElementById('swal-descrFr') as HTMLTextAreaElement)?.value,
           descrAr: (document.getElementById('swal-descrAr') as HTMLTextAreaElement)?.value,
+          shortDescEn: (document.getElementById('swal-shortDescEn') as HTMLInputElement)?.value,
+          shortDescFr: (document.getElementById('swal-shortDescFr') as HTMLInputElement)?.value,
+          shortDescAr: (document.getElementById('swal-shortDescAr') as HTMLInputElement)?.value,
           businessUrlSite: (document.getElementById('swal-url') as HTMLInputElement)?.value,
           flyerFile,
           videoFile,
@@ -275,6 +291,9 @@ export default function BusinessesPage() {
         descrEn: formValues.descrEn,
         descrFr: formValues.descrFr,
         descrAr: formValues.descrAr,
+        shortDescEn: formValues.shortDescEn,
+        shortDescFr: formValues.shortDescFr,
+        shortDescAr: formValues.shortDescAr,
         businessUrlSite: formValues.businessUrlSite,
       };
 
@@ -398,10 +417,13 @@ export default function BusinessesPage() {
                   currentLang === "en" ? (business.nameEn || business.nameFr || business.nameAr) :
                   (business.nameFr || business.nameEn || business.nameAr);
 
-                const displayDescription = 
-                  currentLang === "ar" ? (business.descrAr || business.descrFr || business.descrEn) :
+                const displayDescription =
+                  (currentLang === "ar" ? (business.shortDescAr || business.shortDescFr || business.shortDescEn) :
+                  currentLang === "en" ? (business.shortDescEn || business.shortDescFr || business.shortDescAr) :
+                  (business.shortDescFr || business.shortDescEn || business.shortDescAr)) ||
+                  (currentLang === "ar" ? (business.descrAr || business.descrFr || business.descrEn) :
                   currentLang === "en" ? (business.descrEn || business.descrFr || business.descrAr) :
-                  (business.descrFr || business.descrEn || business.descrAr);
+                  (business.descrFr || business.descrEn || business.descrAr));
 
                 const contact = business.contact;
                 const address = contact?.address;

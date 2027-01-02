@@ -89,6 +89,30 @@ console.log("Translated Test:", t("business.step1.name_english"));
                 </div>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1">
+                    <label className="text-xs font-bold text-slate-500 uppercase ml-1 flex items-center gap-1 dark:text-gray-400">
+                        <AlignLeft size={12}/> {t("dashboard.business.step1.short_description_english")}
+                    </label>
+                    <textarea {...register("shortDescEn")} rows={2} maxLength={160} className={inputClass("shortDescEn")} placeholder="Short summary shown on business cards..." />
+                    {errors.shortDescEn && <p className="text-[10px] text-red-500 font-bold mt-1 ml-1">{String(errors.shortDescEn.message)}</p>}
+                </div>
+                <div className="space-y-1">
+                    <label className="text-xs font-bold text-slate-500 uppercase ml-1 flex items-center gap-1 dark:text-gray-400">
+                        <AlignLeft size={12}/> {t("dashboard.business.step1.short_description_french")}
+                    </label>
+                    <textarea {...register("shortDescFr")} rows={2} maxLength={160} className={inputClass("shortDescFr")} placeholder="Résumé court affiché sur les cartes..." />
+                    {errors.shortDescFr && <p className="text-[10px] text-red-500 font-bold mt-1 ml-1">{String(errors.shortDescFr.message)}</p>}
+                </div>
+                <div className="space-y-1 text-right" dir="rtl">
+                    <label className="text-xs font-bold text-slate-500 uppercase mr-1 flex items-center justify-end gap-1 dark:text-gray-400">
+                        {t("dashboard.business.step1.short_description_arabic")} <AlignLeft size={12}/>
+                    </label>
+                    <textarea {...register("shortDescAr")} rows={2} maxLength={160} className={`${inputClass("shortDescAr")} text-right`} placeholder="ملخص قصير يظهر على بطاقة النشاط..." />
+                    {errors.shortDescAr && <p className="text-[10px] text-red-500 font-bold mt-1 mr-1">{String(errors.shortDescAr.message)}</p>}
+                </div>
+            </div>
+
             {/* --- SECTION: CLASSIFICATION & OWNER --- */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">

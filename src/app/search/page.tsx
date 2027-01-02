@@ -677,7 +677,8 @@ function SearchPageContent() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4.5 mt-2">
                 {filteredBusinessesWithinRadius.map((biz: any) => {
                   const title = biz[`name${langSuffix}`] || biz.nameFr || biz.nameEn || "Business";
-                  const desc = biz[`descr${langSuffix}`] || biz.descrFr || biz.descrEn;
+                  const shortDesc = biz[`shortDesc${langSuffix}`] || biz.shortDescFr || biz.shortDescEn || biz.shortDescAr;
+                  const desc = shortDesc || biz[`descr${langSuffix}`] || biz.descrFr || biz.descrEn;
                   const flyerUrl = biz.flyer?.path || biz.flyer?.url;
                   const img = resolveFlyerUrl(flyerUrl);
 

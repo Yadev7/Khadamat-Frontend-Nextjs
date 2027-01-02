@@ -80,6 +80,7 @@ export default function FeaturedProfessionals() {
           id: String(business.id),
           title,
           description:
+            localize(business, "shortDesc", langSuffix) ||
             localize(business, "descr", langSuffix) ||
             localize(business, "description", langSuffix),
           service:
